@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="100%" height="100%">
+    <rect width="200" height="150" rx="12" fill="#FEF9E7"/>
+    <path d="M0 95 Q100 80 200 90 L200 150 L0 150 Z" fill="#FDE68A"/>
+    <path d="M0 115 Q100 105 200 110 L200 150 L0 150 Z" fill="#F59E0B"/>
+    <!-- Golden Wheat Heads -->
+    <g transform="translate(100, 115)">
+      <!-- Main stalk -->
+      <path d="M0 35 L0 -75" stroke="#B45309" stroke-width="3"/>
+      <!-- Wheat Grains / Spikelets -->
+      <g fill="#FBBF24" stroke="#D97706" stroke-width="1">
+        <ellipse cx="-8" cy="-70" rx="6" ry="10" transform="rotate(-25 -8 -70)"/>
+        <ellipse cx="8" cy="-65" rx="6" ry="10" transform="rotate(25 8 -65)"/>
+        <ellipse cx="-8" cy="-55" rx="6" ry="10" transform="rotate(-25 -8 -55)"/>
+        <ellipse cx="8" cy="-50" rx="6" ry="10" transform="rotate(25 8 -50)"/>
+        <ellipse cx="-8" cy="-40" rx="6" ry="10" transform="rotate(-25 -8 -40)"/>
+        <ellipse cx="8" cy="-35" rx="6" ry="10" transform="rotate(25 8 -35)"/>
+        <ellipse cx="-8" cy="-25" rx="6" ry="10" transform="rotate(-25 -8 -25)"/>
+        <ellipse cx="8" cy="-20" rx="6" ry="10" transform="rotate(25 8 -20)"/>
+      </g>
+      <!-- Awns (bristles) -->
+      <path d="M-10 -75 L-22 -95 M10 -70 L22 -90 M-10 -60 L-25 -75 M10 -55 L25 -70" stroke="#D97706" stroke-width="1.5"/>
+    </g>
+  </svg>

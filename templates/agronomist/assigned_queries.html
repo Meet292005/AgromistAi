@@ -1,0 +1,165 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Assigned Questions - AgriMist Agronomist{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'agronomist_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_new_queries' %}" class="sidebar-link"><i class="bi bi-bell-fill"></i><span>New Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link active"><i class="bi bi-clipboard-check-fill"></i><span>My Assigned</span><span class="menu-badge badge-blue">{{ count }}</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link"><i class="bi bi-hourglass-split"></i><span>Awaiting Information</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link"><i class="bi bi-robot"></i><span>AI Assistance</span><span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Resolved Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=agronomist" class="sidebar-link"><i class="bi bi-person-fill"></i><span>Profile</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>
+    </ul>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'agronomist_dashboard' %}" class="text-decoration-none text-muted">Agronomist</a> &nbsp;/&nbsp; <strong class="text-dark">My Assigned Cases</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2 flex-wrap">
+    <!-- App Download / Install Pill -->
+    <button type="button" class="btn btn-sm btn-outline-success text-dark rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 bg-white border shadow-sm" data-pwa-install title="Download AgriMist Web App">
+      <i class="bi bi-download text-success"></i>
+      <span class="small fw-semibold d-none d-sm-inline" data-i18n="installApp">Install App</span>
+    </button>
+
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span class="current-lang-name" id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'agronomist_dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">My Actively Assigned Cases</h1>
+      <p class="text-muted small mb-0">Active cases assigned to your diagnostic desk for evaluation and prescription dispatch.</p>
+    </div>
+  </div>
+
+  <div class="agri-card mb-4">
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th>Case ID & Title</th>
+            <th>Farmer & Location</th>
+            <th>Crop</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in queries %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="question-crop-thumb" style="width: 44px; height: 44px;">
+                  {% if q.crop_slug == 'tomato' %}
+                  <img src="{% static 'images/crop-tomato.svg' %}" alt="Tomato">
+                  {% elif q.crop_slug == 'cotton' %}
+                  <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton">
+                  {% elif q.crop_slug == 'wheat' %}
+                  <img src="{% static 'images/crop-wheat.svg' %}" alt="Wheat">
+                  {% else %}
+                  <img src="{% static 'images/crop-rice.svg' %}" alt="Rice">
+                  {% endif %}
+                </div>
+                <div>
+                  <strong class="text-dark d-block">#{{ q.query_id|default:q.id }}: {{ q.title }}</strong>
+                  <small class="text-muted">{{ q.category }} &bull; {{ q.stage }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <strong class="text-dark small d-block">{{ q.farmer_name|default:q.farmer|default:"Farmer" }}</strong>
+              <small class="text-muted">{{ q.location|default:q.district }}</small>
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ q.crop }}</span></td>
+            <td>
+              {% if q.raw_status == 'awaiting_agronomist' or q.status_slug == 'awaiting_agronomist' %}
+              <span class="badge bg-success text-white py-1.5 px-2.5 rounded-pill shadow-xs">
+                <i class="bi bi-reply-fill me-1"></i> Clarification Received &bull; Ready
+              </span>
+              {% elif q.raw_status == 'awaiting_farmer' or q.status_slug == 'awaiting_farmer' %}
+              <span class="badge bg-warning bg-opacity-25 text-dark border border-warning py-1.5 px-2.5 rounded-pill">
+                <i class="bi bi-hourglass-split me-1"></i> Awaiting Farmer Reply
+              </span>
+              {% elif q.raw_status == 'under_review' or q.status_slug == 'review' %}
+              <span class="status-pill status-pill-review"><span class="pill-dot"></span> In Progress</span>
+              {% elif q.raw_status == 'resolved' or q.status_slug == 'resolved' %}
+              <span class="status-pill status-pill-resolved"><i class="bi bi-check2-all"></i> Resolved</span>
+              {% else %}
+              <span class="status-pill status-pill-review"><span class="pill-dot"></span> {{ q.status|default:q.raw_status|title }}</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if q.raw_status == 'awaiting_agronomist' %}
+              <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-success px-3 fw-bold shadow-xs">
+                <i class="bi bi-pencil-square me-1"></i> Answer Case
+              </a>
+              {% else %}
+              <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-agri-primary px-3">
+                <i class="bi bi-pencil-square me-1"></i> Open Case
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              <i class="bi bi-clipboard-check fs-2 d-block mb-2 text-secondary"></i>
+              <p class="mb-0 fw-semibold">No assigned cases currently active</p>
+              <small class="text-muted">You can claim new queries from the New Questions queue.</small>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

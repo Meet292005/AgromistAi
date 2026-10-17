@@ -1,0 +1,234 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Help & Support - AgriMist{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    {% if role == 'agronomist' or current_role == 'agronomist' %}
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'agronomist_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span data-i18n="nav_dashboard">Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_new_queries' %}" class="sidebar-link"><i class="bi bi-bell-fill"></i><span data-i18n="stat_new_questions">New Questions</span><span class="menu-badge badge-yellow">4</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link"><i class="bi bi-clipboard-check-fill"></i><span data-i18n="stat_assigned_desk">My Assigned</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link"><i class="bi bi-hourglass-split"></i><span data-i18n="stat_awaiting_info">Awaiting Information</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link"><i class="bi bi-robot" style="color: #A78BFA !important;"></i><span data-i18n="stat_ai_drafts">AI Assistance</span><span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link"><i class="bi bi-check2-circle"></i><span data-i18n="stat_resolved_today">Resolved Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=agronomist" class="sidebar-link"><i class="bi bi-person-fill"></i><span data-i18n="nav_profile">Profile</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'support' %}?role=agronomist" class="sidebar-link active"><i class="bi bi-question-circle-fill"></i><span data-i18n="nav_support">Support</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span data-i18n="nav_logout">Logout</span></a></li>
+    </ul>
+    {% elif role == 'admin' or current_role == 'admin' %}
+    <div class="sidebar-header">
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(233, 196, 106, 0.2); color: #FDE047;">Platform Admin</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'admin_dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i><span data-i18n="nav_dashboard">Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_verify_agronomists' %}" class="sidebar-link"><i class="bi bi-patch-check-fill"></i><span data-i18n="admin_stat_pending_verif">Verify Agronomists</span><span class="menu-badge badge-yellow">3</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_knowledge_base' %}" class="sidebar-link"><i class="bi bi-journal-bookmark-fill"></i><span data-i18n="admin_kb_title">Knowledge Base</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=admin" class="sidebar-link"><i class="bi bi-person-fill"></i><span data-i18n="nav_profile">Profile</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'support' %}?role=admin" class="sidebar-link active"><i class="bi bi-question-circle-fill"></i><span data-i18n="nav_support">Support</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span data-i18n="nav_logout">Logout</span></a></li>
+    </ul>
+    {% else %}
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'farmer_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span data-i18n="nav_dashboard">Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'submit_query' %}" class="sidebar-link"><i class="bi bi-chat-dots-fill"></i><span data-i18n="nav_ask">Ask a Question</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'my_queries' %}" class="sidebar-link"><i class="bi bi-journal-text"></i><span data-i18n="nav_queries">My Queries</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'my_farm' %}" class="sidebar-link"><i class="bi bi-flower2"></i><span data-i18n="nav_farm">My Farm</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'crop_guide' %}" class="sidebar-link"><i class="bi bi-book-fill"></i><span data-i18n="nav_crop_guide">Crop Guide</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=farmer" class="sidebar-link"><i class="bi bi-person-fill"></i><span data-i18n="nav_profile">Profile</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'support' %}?role=farmer" class="sidebar-link active"><i class="bi bi-question-circle-fill"></i><span data-i18n="nav_support">Help & Support</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span data-i18n="nav_logout">Logout</span></a></li>
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="sidebar-footer-brand">
+    {% if role == 'agronomist' or current_role == 'agronomist' %}
+      <div class="leaf-branch-art text-center mb-2"><i class="bi bi-patch-check-fill text-success fs-3"></i></div>
+      <div class="sidebar-slogan text-center small text-white-50">Dr. Sunita Deshmukh<br><span class="badge bg-success bg-opacity-25 text-white">Verified Specialist</span></div>
+    {% elif role == 'admin' or current_role == 'admin' %}
+      <div class="leaf-branch-art text-center mb-2"><i class="bi bi-shield-check text-warning fs-3"></i></div>
+      <div class="sidebar-slogan text-center small text-white-50">AgriMist National Node<br><span class="badge bg-warning bg-opacity-25 text-white">Full Security Access</span></div>
+    {% else %}
+      <div class="leaf-branch-art text-center mb-2"><i class="bi bi-tree text-success opacity-50 fs-2"></i></div>
+      <div class="sidebar-slogan text-center small text-white-50">Better crops,<br>brighter tomorrows.</div>
+    {% endif %}
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">AgriMist &nbsp;/&nbsp; <strong>Help & Support</strong></div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <a href="{% url dashboard_url|default:'farmer_dashboard' %}" class="btn btn-sm btn-agri-primary rounded-pill px-3 py-1.5 shadow-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to {{ dashboard_name|default:'Dashboard' }}
+    </a>
+    <a href="tel:18001801551" class="btn btn-sm btn-outline-success rounded-pill px-3">
+      <i class="bi bi-telephone-fill me-1"></i> Kisan Helpline (1800-180-1551)
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">Farmer Assistance & Helpline</h1>
+      <p class="text-muted small mb-0">Get rapid help with submitting crop questions, using AgriMist offline, or speaking to agronomy specialists.</p>
+    </div>
+  </div>
+
+  <!-- Direct Helplines Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="agri-card p-4 text-center h-100">
+        <div class="d-inline-flex p-3 rounded-circle bg-light-sage text-success fs-3 mb-2">
+          <i class="bi bi-telephone-inbound-fill"></i>
+        </div>
+        <h3 class="h5 fw-bold text-dark mb-1">Kisan Call Center</h3>
+        <p class="small text-muted mb-3">Toll-free 24x7 Government of India farmer support helpline in 22 languages.</p>
+        <a href="tel:18001801551" class="btn btn-sm btn-agri-primary w-100 py-2">
+          <i class="bi bi-telephone me-1"></i> Call 1800-180-1551
+        </a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="agri-card p-4 text-center h-100">
+        <div class="d-inline-flex p-3 rounded-circle bg-light-green text-success fs-3 mb-2">
+          <i class="bi bi-whatsapp"></i>
+        </div>
+        <h3 class="h5 fw-bold text-dark mb-1">WhatsApp Agri Helpline</h3>
+        <p class="small text-muted mb-3">Send crop leaf photos directly via WhatsApp for quick initial triage.</p>
+        <a href="https://wa.me/919876543210" target="_blank" class="btn btn-sm btn-outline-success w-100 py-2">
+          <i class="bi bi-chat-dots me-1"></i> WhatsApp +91 98765 43210
+        </a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="agri-card p-4 text-center h-100">
+        <div class="d-inline-flex p-3 rounded-circle bg-light-orange text-warning fs-3 mb-2">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h3 class="h5 fw-bold text-dark mb-1">Krishi Vigyan Kendra (KVK)</h3>
+        <p class="small text-muted mb-3">Connect directly with certified district extension scientists near your village.</p>
+        <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-secondary w-100 py-2">
+          <i class="bi bi-geo-alt me-1"></i> Locate Nearest KVK
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Frequently Asked Questions -->
+    <div class="col-lg-7">
+      <div class="agri-card p-4 mb-4">
+        <h2 class="section-title-bold mb-3">Frequently Asked Questions</h2>
+        
+        <div class="accordion" id="faqAccordion">
+          <div class="accordion-item border-0 mb-2 rounded-3 overflow-hidden shadow-none bg-light">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                How quickly will an agronomist answer my question?
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-muted">
+                Initial AI triaging provides an immediate assessment within 30 seconds. A verified agronomy specialist reviews high-priority crop disease queries and issues a formal prescription within 4 to 12 hours.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 mb-2 rounded-3 overflow-hidden shadow-none bg-light">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                Can I use AgriMist without internet or in low network?
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-muted">
+                Yes! AgriMist is built as an installable Progressive Web App (PWA). You can save draft questions, review past diagnoses, and read crop advisories completely offline. When network returns, your questions automatically synchronize.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 mb-2 rounded-3 overflow-hidden shadow-none bg-light">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                How do I take good photos of my sick crop?
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small text-muted">
+                Take close-up photos in natural morning daylight showing both healthy and diseased parts of the leaf, underside of leaves (where insects hide), and a wider photo of the stem/soil line.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Support Ticket Form -->
+    <div class="col-lg-5">
+      <div class="agri-card p-4">
+        <h2 class="section-title-bold mb-3">Send a Support Message</h2>
+        <form method="POST" action="{% url 'support' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label-custom">Your Name</label>
+            <input type="text" name="name" class="form-control form-control-custom" value="{{ request.user.get_full_name|default:request.user.username|default:'' }}" placeholder="Your Full Name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-custom">Phone or Email</label>
+            <input type="text" name="contact" class="form-control form-control-custom" value="{{ request.user.email|default:'' }}" placeholder="Your Email or Mobile Number" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-custom">Describe your issue or feedback</label>
+            <textarea name="message" class="form-control form-control-custom" rows="3" placeholder="Tell us how we can help you..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-agri-primary w-100 py-2">
+            <i class="bi bi-send-fill me-1"></i> Send Support Request
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

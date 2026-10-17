@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - AgriMist | AI Agronomist Chatbot{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'register' %}" class="btn-switch"><i class="bi bi-person-plus"></i> Register</a>
+{% endblock %}
+
+{% block content %}
+<main class="login-wrapper-split">
+  <!-- Left Section: Farmer Field Hero Graphic & Value Props -->
+  <div class="login-hero-pane">
+    <div class="login-hero-overlay"></div>
+    <div class="login-hero-content">
+      <!-- Brand Header -->
+      <div class="d-flex align-items-center justify-content-between mb-5">
+        <a href="{% url 'index' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+          <div class="brand-leaf-icon">
+            <i class="bi bi-flower1"></i>
+          </div>
+          <div>
+            <span class="brand-name-light">AgriMist</span>
+            <span class="brand-sub-light d-block">AI Agronomist Chatbot</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Hero Heading & Tagline -->
+      <div class="hero-text-block mb-4">
+        <h1 class="hero-headline">Your Farm Deserves the Best Care</h1>
+        <p class="hero-subtext">
+          Get expert advice, AI assistance and reliable guidance for healthier crops.
+        </p>
+      </div>
+
+      <!-- 4 Value Capsules matching Reference Mockup -->
+      <div class="value-capsules-list mb-4">
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <span>Help for Crop Problems</span>
+        </div>
+
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-chat-heart"></i>
+          </div>
+          <span>Guidance from Experts</span>
+        </div>
+
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <span>Verified Agricultural Experts</span>
+        </div>
+
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <span>Better Farming Decisions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Section: Login Form Card -->
+  <div class="login-form-pane">
+    <div class="login-card-container">
+      
+      <!-- Welcome Heading -->
+      <div class="login-card-header mb-4">
+        <h2 class="login-heading" data-i18n="login_welcome">Welcome Back!</h2>
+        <p class="login-subheading" data-i18n="login_sub">Let's take care of your crops together.</p>
+      </div>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Login Form -->
+      <form method="POST" action="{% url 'login' %}" id="loginForm" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="role" id="selectedRoleInput" value="farmer">
+
+        <!-- Mobile / Email Input -->
+        <div class="mb-3">
+          <label for="loginContact" class="form-label-custom" data-i18n="login_email">Email Address or Mobile</label>
+          <div class="input-icon-group">
+            <span class="input-icon"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control form-control-custom" id="loginContact" name="contact" placeholder="Enter your email or mobile" data-i18n-placeholder="login_email" value="{{ request.POST.contact|default:'' }}" required>
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="loginPassword" class="form-label-custom mb-0" data-i18n="login_pass">Password</label>
+            <a href="{% url 'forgot_password' %}" class="link-forgot">Forgot Password?</a>
+          </div>
+          <div class="input-icon-group">
+            <span class="input-icon"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control form-control-custom" id="loginPassword" name="password" placeholder="Enter your password" data-i18n-placeholder="login_pass" required>
+            <button type="button" class="btn-password-toggle toggle-password" data-target="loginPassword" title="Show or hide password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Button -->
+        <div class="mt-4 mb-3">
+          <button type="submit" class="btn btn-login-primary w-100" id="btnLoginSubmit">
+            <span data-i18n="nav_login">Login</span>
+            <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+        </div>
+
+        <!-- Create Account Link -->
+        <div class="text-center mb-4">
+          <span class="text-muted small">New to AgriMist?</span>
+          <a href="{% url 'register' %}" class="link-create-account fw-bold ms-1" data-i18n="nav_register">Create Account</a>
+        </div>
+
+        <hr class="divider-subtle my-3">
+
+        <!-- Role Selector Switchers matching Reference Mockup -->
+        <div class="role-selector-block">
+          <span class="small text-muted d-block text-center mb-2 fw-semibold">Quick Role Demo Login:</span>
+          <div class="row g-2">
+            <!-- Farmer Option -->
+            <div class="col-4">
+              <div class="role-choice-card" data-role="farmer" data-contact="9876543210" data-pass="farmer123">
+                <div class="role-avatar-circle">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="role-name" data-i18n="role_farmer">Farmer</div>
+                <div class="role-desc">Get help for your crops</div>
+              </div>
+            </div>
+
+            <!-- Agronomist Option -->
+            <div class="col-4">
+              <div class="role-choice-card" data-role="agronomist" data-contact="expert@agrimist.com" data-pass="expert123">
+                <div class="role-avatar-circle icon-agro">
+                  <i class="bi bi-award-fill"></i>
+                </div>
+                <div class="role-name" data-i18n="role_agronomist">Agronomist</div>
+                <div class="role-desc">Share expertise and help farmers</div>
+              </div>
+            </div>
+
+            <!-- Admin Option -->
+            <div class="col-4">
+              <div class="role-choice-card" data-role="admin" data-contact="admin@agrimist.com" data-pass="admin123">
+                <div class="role-avatar-circle icon-admin">
+                  <i class="bi bi-gear-fill"></i>
+                </div>
+                <div class="role-name">Admin</div>
+                <div class="role-desc">Manage users and knowledge base</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Role switcher click handler for instant demo login
+  document.querySelectorAll('.role-choice-card').forEach(card => {
+    card.addEventListener('click', function() {
+      document.querySelectorAll('.role-choice-card').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+      const role = this.getAttribute('data-role');
+      document.getElementById('selectedRoleInput').value = role;
+      document.getElementById('loginContact').value = this.getAttribute('data-contact');
+      document.getElementById('loginPassword').value = this.getAttribute('data-pass');
+    });
+  });
+</script>
+{% endblock %}

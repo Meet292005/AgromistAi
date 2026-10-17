@@ -1,0 +1,106 @@
+{
+  "name": "AgriMist — AI Agronomist & Farmer Platform",
+  "short_name": "AgriMist",
+  "description": "Smart farming for a better tomorrow. AI Agronomist Chatbot, expert crop diagnostics, and advisory platform.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAF5",
+  "theme_color": "#1B4332",
+  "lang": "en-US",
+  "dir": "ltr",
+  "categories": [
+    "agriculture",
+    "education",
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/static/images/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/pwa-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/images/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/pwa-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/images/agri-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Submit Query / नया प्रश्न",
+      "short_name": "Ask Query",
+      "description": "Submit a new agricultural disease or crop issue",
+      "url": "/farmer/submit-query/",
+      "icons": [
+        {
+          "src": "/static/images/pwa-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Farmer Dashboard / डैशबोर्ड",
+      "short_name": "Farmer",
+      "description": "View farmer status, query progress, and weather advisory",
+      "url": "/farmer/",
+      "icons": [
+        {
+          "src": "/static/images/pwa-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Agronomist Portal / विशेषज्ञ",
+      "short_name": "Agronomist",
+      "description": "Review and diagnose pending crop queries",
+      "url": "/agronomist/",
+      "icons": [
+        {
+          "src": "/static/images/pwa-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Admin Portal / व्यवस्थापक",
+      "short_name": "Admin",
+      "description": "System monitoring, agronomist verification, and statistics",
+      "url": "/admin-portal/",
+      "icons": [
+        {
+          "src": "/static/images/pwa-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

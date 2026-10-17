@@ -1,0 +1,151 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Crop Guide - AgriMist | AI Agronomist Platform{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'farmer_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'submit_query' %}" class="sidebar-link">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span data-i18n="nav_ask">Ask a Question</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_queries' %}" class="sidebar-link">
+          <i class="bi bi-journal-text"></i>
+          <span data-i18n="nav_queries">My Queries</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_farm' %}" class="sidebar-link">
+          <i class="bi bi-flower2"></i>
+          <span data-i18n="nav_farm">My Farm</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'crop_guide' %}" class="sidebar-link active">
+          <i class="bi bi-book-fill"></i>
+          <span data-i18n="nav_crop_guide">Crop Guide</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Help & Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-tree text-success opacity-50 fs-2"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50">
+      Better crops,<br>brighter tomorrows.
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_farmer_portal">Farmer</a> &nbsp;/&nbsp; <strong class="text-dark" data-i18n="nav_crop_guide">Crop Guide</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Change Language">
+        <i class="bi bi-globe2"></i>
+        <span id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-primary">
+      <i class="bi bi-chat-dots me-1"></i> <span data-i18n="btn_submit_query">Ask Doctor</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">Scientific Crop Advisory & Guides</h1>
+      <p class="text-muted small mb-0">Verified agronomic protocols for pest management, nutrition, and weather preparedness.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for article in articles %}
+    <div class="col-md-6 col-lg-4">
+      <div class="agri-card h-100 p-4 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-light-sage text-success fw-bold">{{ article.crop }}</span>
+            <span class="small text-muted"><i class="bi bi-star-fill text-warning me-1"></i>{{ article.rating }}</span>
+          </div>
+          <h3 class="h5 fw-bold text-dark mb-2">{{ article.title }}</h3>
+          <p class="small text-muted mb-3">{{ article.summary }}</p>
+          <div class="p-2.5 rounded-3 bg-light border mb-3">
+            <strong class="d-block small text-success mb-1"><i class="bi bi-shield-check me-1"></i> Agronomist Solution:</strong>
+            <p class="small text-dark mb-0">{{ article.solution }}</p>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+          <small class="text-muted"><i class="bi bi-eye me-1"></i> {{ article.reads }} views</small>
+          <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-secondary py-1">Ask Query on {{ article.crop }}</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

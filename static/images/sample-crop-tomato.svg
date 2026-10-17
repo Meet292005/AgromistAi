@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="100%" height="100%">
+  <rect width="400" height="300" rx="12" fill="#F1F8F4" />
+  <defs>
+    <radialGradient id="blightGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#212121" />
+      <stop offset="50%" stop-color="#5D4037" />
+      <stop offset="85%" stop-color="#FBC02D" />
+      <stop offset="100%" stop-color="#4CAF50" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <!-- Tomato Branch & Leaves -->
+  <g transform="translate(200, 150)">
+    <path d="M-80 60 Q-20 10 70 -40" stroke="#33691E" stroke-width="6" stroke-linecap="round" fill="none" />
+    <!-- Leaf 1 -->
+    <path d="M-20 10 C-60 0 -90 -30 -60 -60 C-30 -90 0 -60 10 -20 Z" fill="#689F38" />
+    <!-- Leaf 2 with Early Blight Rings -->
+    <path d="M40 -20 C60 -70 120 -80 130 -30 C140 20 80 40 40 10 Z" fill="#7CB342" />
+    <!-- Target-like concentric rings of Early Blight -->
+    <circle cx="95" cy="-25" r="30" fill="url(#blightGrad)" />
+    <circle cx="95" cy="-25" r="20" stroke="#3E2723" stroke-width="1.5" fill="none" opacity="0.6" />
+    <circle cx="95" cy="-25" r="10" stroke="#3E2723" stroke-width="1.5" fill="none" opacity="0.8" />
+    <!-- Leaf 3 -->
+    <path d="M0 40 C-30 80 -80 110 -100 80 C-110 40 -60 30 -20 20 Z" fill="#558B2F" />
+  </g>
+  <!-- Label tags -->
+  <rect x="15" y="15" width="165" height="26" rx="6" fill="#1B4332" opacity="0.85" />
+  <text x="25" y="32" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="600">SAMPLE CROP: TOMATO</text>
+  <rect x="15" y="260" width="220" height="24" rx="6" fill="#263238" opacity="0.8" />
+  <text x="25" y="276" fill="#FFE082" font-family="sans-serif" font-size="10">Symptom: Alternaria Early Blight</text>
+</svg>

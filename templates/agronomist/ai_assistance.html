@@ -1,0 +1,392 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}AI Assistance & Copilot Desk - AgriMist Agronomist{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'farmer_dashboard' %}" class="btn-switch"><i class="bi bi-person"></i> Farmer Portal</a>
+<a href="{% url 'agronomist_dashboard' %}" class="btn-switch"><i class="bi bi-grid-fill"></i> Agronomist Dashboard</a>
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_new_queries' %}" class="sidebar-link">
+          <i class="bi bi-bell-fill"></i>
+          <span>New Questions</span>
+          <span class="menu-badge badge-yellow">4</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link">
+          <i class="bi bi-clipboard-check-fill"></i>
+          <span>My Assigned</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link">
+          <i class="bi bi-hourglass-split"></i>
+          <span>Awaiting Information</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link active" style="background: rgba(139, 92, 246, 0.2) !important; color: #E9D5FF !important;">
+          <i class="bi bi-robot" style="color: #C084FC !important;"></i>
+          <span class="fw-bold">AI Assistance</span>
+          <span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link">
+          <i class="bi bi-check2-circle"></i>
+          <span>Resolved Questions</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=agronomist" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span>Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=agronomist" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span>Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-cpu-fill fs-3" style="color: #A78BFA;"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50">
+      AgriMist Bio-AI Neural Core<br><span class="badge" style="background: #7C3AED; color: white;">Online v4.2</span>
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'agronomist_dashboard' %}" class="text-decoration-none text-muted">Agronomist</a> &nbsp;/&nbsp; <strong style="color: #6D28D9;"><i class="bi bi-robot me-1"></i> AI Diagnostic Assistance</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2 flex-wrap">
+    <span class="badge px-3 py-1.5 rounded-pill d-none d-md-inline" style="background: rgba(139, 92, 246, 0.15); color: #7C3AED; font-weight: 600;">
+      <i class="bi bi-cpu me-1"></i> 3 Models Active
+    </span>
+
+    <!-- App Download / Install Pill -->
+    <button type="button" class="btn btn-sm btn-outline-success text-dark rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 bg-white border shadow-sm" data-pwa-install title="Download AgriMist Web App">
+      <i class="bi bi-download text-success"></i>
+      <span class="small fw-semibold d-none d-sm-inline" data-i18n="installApp">Install App</span>
+    </button>
+
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span class="current-lang-name" id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'agronomist_dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <!-- AI Hero Banner -->
+  <div class="agri-card p-4 mb-4" style="background: linear-gradient(135deg, #1E1B4B 0%, #2E1065 60%, #1B4332 100%); color: white; border: 1px solid rgba(139, 92, 246, 0.3);">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge px-3 py-1 rounded-pill" style="background-color: #8B5CF6; color: white;">AI Diagnostic Workspace</span>
+          <span class="small text-white-50">Verified ICAR & Plant Pathology Framework</span>
+        </div>
+        <h1 class="h3 fw-bold mb-2 text-white">Agronomist AI Copilot & Vision Diagnostics</h1>
+        <p class="small text-light text-opacity-90 mb-3" style="max-width: 650px;">
+          Accelerate your diagnostic workflow. AgriMist AI models pre-screen leaf lesion imagery, compute disease probabilities, cross-reference ICAR chemical guidelines, and prepare draft prescriptions for your expert sign-off.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="#labScanner" class="btn btn-sm text-white rounded-pill px-3 py-2 fw-semibold" style="background-color: #8B5CF6;">
+            <i class="bi bi-camera-fill me-1"></i> Test Symptom Scanner
+          </a>
+          <a href="#draftsQueue" class="btn btn-sm btn-outline-light rounded-pill px-3 py-2">
+            <i class="bi bi-journal-check me-1"></i> Review AI Drafts ({{ ai_drafts|length }})
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4 text-center d-none d-lg-block">
+        <div class="p-3 rounded-4" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);">
+          <i class="bi bi-cpu text-warning fs-1 mb-2 d-block"></i>
+          <span class="fw-bold d-block text-white">PathoNet v4.2 Running</span>
+          <small class="text-white-50">Average Inference Latency: 0.42s</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active AI Models Status Strip -->
+  <div class="row g-3 mb-4">
+    {% for model in ai_models %}
+    <div class="col-md-4">
+      <div class="agri-card p-3 h-100 border-start border-4" style="border-left-color: #8B5CF6 !important;">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-dark small">{{ model.name }}</strong>
+          <span class="badge bg-success bg-opacity-15 text-success small">{{ model.status }}</span>
+        </div>
+        <span class="small text-muted d-block mb-1">{{ model.type }}</span>
+        <div class="d-flex justify-content-between align-items-center small">
+          <span class="text-muted">Benchmark Accuracy:</span>
+          <strong class="text-success">{{ model.accuracy }}</strong>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Left Column: Interactive AI Diagnostic Scanner Lab -->
+    <div class="col-lg-6" id="labScanner">
+      <div class="agri-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="section-title-bold mb-0">
+            <i class="bi bi-magic text-purple me-1" style="color: #8B5CF6;"></i> Interactive AI Diagnosis Lab
+          </h2>
+          <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #8B5CF6;">Specialist Tool</span>
+        </div>
+        <p class="small text-muted mb-3">Select a test crop and observable symptom to simulate instant neural vision classification.</p>
+
+        <form method="POST" action="{% url 'agronomist_ai_assistance' %}" id="aiDiagnosticForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="run_diagnosis">
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label-custom">Target Crop</label>
+              <select name="crop" id="aiCropSelect" class="form-select form-control-custom" required>
+                <option value="Tomato" selected>Tomato (Solanum lycopersicum)</option>
+                <option value="Cotton">Cotton (Gossypium hirsutum)</option>
+                <option value="Wheat">Wheat (Triticum aestivum)</option>
+                <option value="Rice">Rice (Oryza sativa)</option>
+                <option value="Sugarcane">Sugarcane (Saccharum officinarum)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Primary Observable Symptom</label>
+              <select name="symptom" id="aiSymptomSelect" class="form-select form-control-custom" required>
+                <option value="Yellow leaves with brown target spots" selected>Concentric target spots & chlorosis</option>
+                <option value="Curled leaves with white insects">Curling with honeydew secretions</option>
+                <option value="Interveinal yellow striping">Interveinal pale striping (Nutrient)</option>
+                <option value="Dead central tiller shoots">Central tiller shoot borer holes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-custom">Select Reference Specimen Image</label>
+            <div class="d-flex gap-2 align-items-center">
+              <div class="p-2 rounded-3 border bg-light text-center cursor-pointer flex-grow-1" onclick="document.getElementById('aiSpecimenPreview').src='{% static 'images/tomato-diseased.svg' %}';">
+                <img src="{% static 'images/tomato-diseased.svg' %}" alt="Early Blight" style="height: 50px; border-radius: 6px;">
+                <span class="d-block small mt-1 fw-semibold text-dark">Tomato Leaf Sample</span>
+              </div>
+              <div class="p-2 rounded-3 border bg-light text-center cursor-pointer flex-grow-1" onclick="document.getElementById('aiSpecimenPreview').src='{% static 'images/crop-cotton.svg' %}';">
+                <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton Specimen" style="height: 50px; border-radius: 6px;">
+                <span class="d-block small mt-1 fw-semibold text-dark">Cotton Specimen</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3 text-center p-3 rounded-4 bg-light border">
+            <img id="aiSpecimenPreview" src="{% static 'images/tomato-diseased.svg' %}" alt="Specimen Preview" class="img-fluid rounded-3 shadow-sm" style="max-height: 160px; object-fit: cover;">
+          </div>
+
+          <button type="submit" class="btn w-100 py-2.5 text-white fw-bold rounded-pill" style="background-color: #8B5CF6;" id="btnRunAiModel">
+            <i class="bi bi-play-circle-fill me-1"></i> Run Neural Diagnostic Scan
+          </button>
+        </form>
+
+        <!-- Simulated AI Diagnosis Output Box -->
+        <div class="mt-4 p-3 rounded-3 border" style="background-color: #FAF5FF; border-color: #DDD6FE !important;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong style="color: #6D28D9;"><i class="bi bi-check2-circle me-1"></i> Real-time AI Inference Result</strong>
+            <span class="badge" style="background: #8B5CF6; color: white;">Confidence: 94.2%</span>
+          </div>
+          <div class="small text-dark mb-2">
+            <strong>Identified Pathogen:</strong> Alternaria solani (Early Blight Fungus)
+          </div>
+          <div class="small text-dark mb-2">
+            <strong>Symptom Profile:</strong> Concentric dark rings (target board pattern) with chlorotic halo on mature foliage.
+          </div>
+          <div class="p-2 rounded-2 bg-white border small">
+            <strong class="text-success d-block mb-1">Recommended IPM Formulation:</strong>
+            Chemical: Mancozeb 75% WP @ 2.5g/L water (40g/15L knapsack pump).<br>
+            Organic Alternative: Trichoderma viride @ 5g/L preventive foliar spray.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Column: AI Agronomist Q&A Copilot Chat -->
+    <div class="col-lg-6">
+      <div class="agri-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title-bold mb-0">
+              <i class="bi bi-chat-dots-fill text-purple me-1" style="color: #8B5CF6;"></i> Agronomy AI Chat Copilot
+            </h2>
+            <span class="badge bg-success bg-opacity-10 text-success">Live Q&A</span>
+          </div>
+          <p class="small text-muted mb-3">Ask technical questions regarding fungicide tank mixes, spray volumes, pesticide compatibility, and harvest safety intervals.</p>
+
+          <!-- Chat History Stream -->
+          <div class="chat-copilot-stream p-3 rounded-3 bg-light border mb-3" style="max-height: 280px; overflow-y: auto;">
+            <!-- AI message -->
+            <div class="d-flex gap-2 mb-3">
+              <div class="avatar-circle-sm" style="background: #8B5CF6; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0;">
+                <i class="bi bi-robot"></i>
+              </div>
+              <div class="p-2.5 rounded-3 bg-white border small shadow-xs">
+                <strong>AgriMist Copilot:</strong> Namaste Doctor. I am ready to calculate spray dosages or check chemical compatibility for your consultations today.
+              </div>
+            </div>
+
+            <!-- Agronomist question demo -->
+            <div class="d-flex gap-2 justify-content-end mb-3">
+              <div class="p-2.5 rounded-3 text-white small" style="background-color: var(--color-primary-green); max-width: 80%;">
+                Can I mix Mancozeb with Imidacloprid for combined disease and sucking pest spray in Tomato?
+              </div>
+            </div>
+
+            <!-- AI answer demo -->
+            <div class="d-flex gap-2 mb-2">
+              <div class="avatar-circle-sm" style="background: #8B5CF6; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0;">
+                <i class="bi bi-robot"></i>
+              </div>
+              <div class="p-2.5 rounded-3 bg-white border small shadow-xs">
+                <strong>AgriMist Copilot:</strong> Yes, Mancozeb 75% WP is physically compatible with Imidacloprid 17.8% SL. Prepare a slurry of Mancozeb first in water, then add Imidacloprid. Maintain pH 6.0–7.0 and spray within 2 hours of mixing.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form method="POST" action="{% url 'agronomist_ai_assistance' %}" id="copilotChatForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="ai_chat">
+          <div class="input-group">
+            <input type="text" name="prompt" class="form-control form-control-custom" placeholder="Ask AI Copilot (e.g. Calculate dosage for 5 acres)..." required>
+            <button type="submit" class="btn text-white px-3" style="background-color: #8B5CF6;">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Drafts Adoption Queue Section -->
+  <div class="agri-card p-4 mb-4" id="draftsQueue">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="section-title-bold mb-0">Pre-computed AI Prescriptions Awaiting Expert Approval</h2>
+        <small class="text-muted">Review, edit, or 1-click dispatch AI drafts to save time on common cases</small>
+      </div>
+      <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #8B5CF6;">{{ ai_drafts|length }} Drafts Pending</span>
+    </div>
+
+    <div class="row g-3">
+      {% for draft in ai_drafts %}
+      <div class="col-lg-4">
+        <div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between bg-white shadow-xs">
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-light text-dark border">#{{ draft.query_id }}</span>
+              <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #8B5CF6;">AI {{ draft.confidence }}% Confidence</span>
+            </div>
+            <strong class="text-dark d-block mb-1">{{ draft.crop }}</strong>
+            <small class="text-muted d-block mb-2">{{ draft.farmer }}</small>
+
+            <div class="p-2 rounded-2 bg-light border small mb-2">
+              <strong class="text-purple d-block" style="color: #6D28D9;">AI Diagnosis:</strong>
+              {{ draft.ai_diagnosis }}
+            </div>
+
+            <p class="small text-muted mb-3" style="font-size: 0.82rem;">
+              <strong>Suggested Protocol:</strong> {{ draft.ai_prescription }}
+            </p>
+          </div>
+
+          <div class="d-flex gap-2 pt-2 border-top">
+            <a href="{% url 'query_review' pk=draft.query_id|slice:'9:' %}" class="btn btn-sm btn-outline-success flex-grow-1">
+              <i class="bi bi-pencil me-1"></i> Edit in Review Desk
+            </a>
+            <form method="POST" action="{% url 'agronomist_ai_assistance' %}" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="approve_draft">
+              <input type="hidden" name="draft_id" value="{{ draft.query_id }}">
+              <button type="submit" class="btn btn-sm text-white px-2.5" style="background-color: #8B5CF6;" title="1-click approve draft">
+                <i class="bi bi-check-lg"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="text-center py-5 bg-light rounded-3 border">
+          <i class="bi bi-cpu fs-2 d-block mb-2 text-secondary"></i>
+          <p class="mb-0 fw-semibold text-dark">No AI drafts pending review</p>
+          <small class="text-muted">Pre-computed AI prescriptions for new incoming cases will appear here automatically.</small>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

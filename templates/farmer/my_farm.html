@@ -1,0 +1,246 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Farm - AgriMist{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'farmer_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'submit_query' %}" class="sidebar-link">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span data-i18n="nav_ask">Ask a Question</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_queries' %}" class="sidebar-link">
+          <i class="bi bi-journal-text"></i>
+          <span data-i18n="nav_queries">My Queries</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_farm' %}" class="sidebar-link active">
+          <i class="bi bi-flower2"></i>
+          <span data-i18n="nav_farm">My Farm</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'crop_guide' %}" class="sidebar-link">
+          <i class="bi bi-book-fill"></i>
+          <span data-i18n="nav_crop_guide">Crop Guide</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Help & Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-tree text-success opacity-50 fs-2"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50">
+      Better crops,<br>brighter tomorrows.
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_farmer_portal">Farmer</a> &nbsp;/&nbsp; <strong class="text-dark" data-i18n="nav_farm">My Farm</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Change Language">
+        <i class="bi bi-globe2"></i>
+        <span id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-primary">
+      <i class="bi bi-plus-circle me-1"></i> <span data-i18n="btn_submit_query">Ask Question</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <!-- Farm Overview Card -->
+  <div class="agri-card p-4 mb-4">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <span class="badge bg-light-sage text-success px-3 py-1 mb-2 fw-semibold">Farmer ID #AGR-{{ profile.id|default:'100' }}</span>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">{{ farm_name }}</h1>
+        <p class="text-muted small mb-3">Owner: {{ farmer_name }} &bull; Location: {{ location }}</p>
+
+        <div class="d-flex flex-wrap gap-3">
+          <div class="p-2 px-3 rounded-3 bg-light border">
+            <span class="small text-muted d-block">Total Landholding</span>
+            <strong class="text-dark fs-6">{{ farm_size }}</strong>
+          </div>
+          <div class="p-2 px-3 rounded-3 bg-light border">
+            <span class="small text-muted d-block">Soil Profile</span>
+            <strong class="text-dark fs-6">{{ soil_type }}</strong>
+          </div>
+          <div class="p-2 px-3 rounded-3 bg-light border">
+            <span class="small text-muted d-block">Irrigation System</span>
+            <strong class="text-dark fs-6">{{ water_source }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 text-center d-none d-md-block">
+        <img src="{% static 'images/dashboard-banner.svg' %}" alt="Farm Overview" class="img-fluid rounded-4 shadow-sm" style="max-height: 160px; object-fit: cover;">
+      </div>
+    </div>
+  </div>
+
+  <!-- Cultivated Crops Section Header with Quick Edit Toggle -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="section-title-bold mb-0">Currently Cultivated Crops</h2>
+    <button class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#editFarmCollapse">
+      <i class="bi bi-pencil me-1"></i> Update Farm Crops
+    </button>
+  </div>
+
+  <!-- Quick Edit Form for Farm Details -->
+  <div class="collapse mb-4" id="editFarmCollapse">
+    <div class="agri-card p-4 border bg-light">
+      <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-gear-wide-connected text-success me-2"></i> Update Farm & Crop Settings</h5>
+      <form method="POST" action="{% url 'my_farm' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Farm / Plot Name</label>
+            <input type="text" name="farm_name" class="form-control" value="{{ profile.farm_name }}" placeholder="e.g. Shree Ram Krishi Farm">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Total Landholding (Acres)</label>
+            <input type="number" step="0.5" name="total_land_acres" class="form-control" value="{% if profile.total_land_acres and profile.total_land_acres > 0 %}{{ profile.total_land_acres }}{% endif %}" placeholder="e.g. 5.0">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">State</label>
+            <input type="text" name="state" class="form-control" value="{{ profile.state }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">District</label>
+            <input type="text" name="district" class="form-control" value="{{ profile.district }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Soil Profile</label>
+            <select name="soil_type" class="form-select">
+              <option value="" {% if not profile.soil_type %}selected{% endif %}>-- Select Soil Type --</option>
+              <option value="Medium Black Soil (काली मिट्टी)" {% if 'black' in profile.soil_type|lower %}selected{% endif %}>Medium Black Soil (काली मिट्टी)</option>
+              <option value="Alluvial Soil (जलोढ़ मिट्टी)" {% if 'alluvial' in profile.soil_type|lower %}selected{% endif %}>Alluvial Soil (जलोढ़ मिट्टी)</option>
+              <option value="Red Loamy Soil (लाल दोमट)" {% if 'red' in profile.soil_type|lower %}selected{% endif %}>Red Loamy Soil (लाल दोमट)</option>
+              <option value="Sandy Loam (बलुई दोमट)" {% if 'sandy' in profile.soil_type|lower %}selected{% endif %}>Sandy Loam (बलुई दोमट)</option>
+              <option value="Clayey Soil (चिकनी मिट्टी)" {% if 'clay' in profile.soil_type|lower %}selected{% endif %}>Clayey Soil (चिकनी मिट्टी)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Irrigation Facility</label>
+            <select name="irrigation_type" class="form-select">
+              <option value="" {% if not profile.irrigation_type %}selected{% endif %}>-- Select Irrigation System --</option>
+              <option value="Borewell & Drip Irrigation" {% if 'drip' in profile.irrigation_type|lower or 'borewell' in profile.irrigation_type|lower %}selected{% endif %}>Borewell & Drip Irrigation (ड्रिप)</option>
+              <option value="Canal Irrigation (नहर)" {% if 'canal' in profile.irrigation_type|lower %}selected{% endif %}>Canal Irrigation (नहर)</option>
+              <option value="Sprinkler System (फव्वारा)" {% if 'sprinkler' in profile.irrigation_type|lower %}selected{% endif %}>Sprinkler System (फव्वारा)</option>
+              <option value="Open Well / Pond (कुआं/तालाब)" {% if 'well' in profile.irrigation_type|lower or 'pond' in profile.irrigation_type|lower %}selected{% endif %}>Open Well / Pond (कुआं/तालाब)</option>
+              <option value="Rainfed Only (बारानी)" {% if 'rain' in profile.irrigation_type|lower %}selected{% endif %}>Rainfed Only (बारानी)</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Cultivated Crops (Comma Separated)</label>
+            <input type="text" name="primary_crops" class="form-control" value="{{ profile.primary_crops }}" placeholder="e.g. Tomato, Cotton, Wheat, Rice">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-sm btn-agri-primary px-4 py-2">
+              <i class="bi bi-check-circle me-1"></i> Save Changes to Farm Profile
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% for crop in crops %}
+    <div class="col-md-6 col-lg-3">
+      <div class="crop-showcase-card h-100">
+        <div class="crop-image-container">
+          <img src="{% static crop.image %}" alt="{{ crop.name }}" class="crop-thumb-img">
+        </div>
+        <div class="crop-info-body">
+          <h4 class="crop-card-name">{{ crop.name }}</h4>
+          <span class="small text-muted d-block mb-1">{{ location }}</span>
+          <div class="crop-growth-indicator">
+            <span class="status-dot-green"></span>
+            <span class="crop-growth-text">{{ crop.status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5 px-3 bg-light rounded-3 border border-dashed">
+        <i class="bi bi-flower1 fs-1 text-success opacity-50 mb-2 d-block"></i>
+        <h5 class="fw-bold text-dark mb-1">No Crops Added Yet</h5>
+        <p class="text-muted small mb-3">Add the crops you are growing on your farm to receive tailored disease diagnostics and seasonal guidance.</p>
+        <button class="btn btn-sm btn-agri-primary px-3 py-2" data-bs-toggle="collapse" data-bs-target="#editFarmCollapse">
+          <i class="bi bi-plus-circle me-1"></i> Add Cultivated Crops
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

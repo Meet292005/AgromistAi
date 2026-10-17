@@ -1,0 +1,371 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Agronomist Expert Workspace - AgriMist{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'farmer_dashboard' %}" class="btn-switch"><i class="bi bi-person"></i> Farmer Portal</a>
+<a href="{% url 'admin_dashboard' %}" class="btn-switch"><i class="bi bi-shield-lock"></i> Admin Portal</a>
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_dashboard' %}" class="sidebar-link active">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_new_queries' %}" class="sidebar-link">
+          <i class="bi bi-bell-fill"></i>
+          <span data-i18n="stat_new_questions">New Questions</span>
+          <span class="menu-badge badge-yellow">{{ new_queries_count|default:0 }}</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link">
+          <i class="bi bi-clipboard-check-fill"></i>
+          <span data-i18n="stat_assigned_desk">My Assigned</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link">
+          <i class="bi bi-hourglass-split"></i>
+          <span data-i18n="stat_awaiting_info">Awaiting Information</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link">
+          <i class="bi bi-robot" style="color: #A78BFA !important;"></i>
+          <span data-i18n="stat_ai_drafts">AI Assistance</span>
+          <span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link">
+          <i class="bi bi-check2-circle"></i>
+          <span data-i18n="stat_resolved_today">Resolved Questions</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=agronomist" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=agronomist" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-patch-check-fill text-success fs-3"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50">
+      {{ agro_name|default:"Dr. Agronomist Specialist" }}<br><span class="badge bg-success bg-opacity-25 text-white">Verified Specialist</span>
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <strong data-i18n="badge_agro_desk">Agronomist Workspace</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2 flex-wrap">
+    <!-- AI Copilot Desk Shortcut -->
+    <a href="{% url 'agronomist_ai_assistance' %}" class="btn btn-sm text-white rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center" style="background-color: #8B5CF6;">
+      <i class="bi bi-robot me-1"></i> <span data-i18n="btn_ai_copilot_desk">AI Copilot Desk</span>
+    </a>
+
+    <!-- App Download / Install Pill -->
+    <button type="button" class="btn btn-sm btn-outline-success text-dark rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 bg-white border shadow-sm" data-pwa-install title="Download AgriMist Web App">
+      <i class="bi bi-download text-success"></i>
+      <span class="small fw-semibold d-none d-sm-inline" data-i18n="installApp">Install App</span>
+    </button>
+
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span class="current-lang-name" id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <!-- Interactive On Duty / Off Duty Toggle -->
+    <form method="POST" action="{% url 'agronomist_dashboard' %}" class="d-inline m-0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="toggle_duty">
+      {% if is_on_duty %}
+      <button type="submit" class="btn btn-sm bg-light-sage text-success px-3 py-1.5 fw-semibold rounded-pill border-0 d-inline-flex align-items-center shadow-xs" title="Click to switch to Off Duty">
+        <i class="bi bi-circle-fill text-success me-1.5" style="font-size: 0.55rem;"></i> <span data-i18n="badge_on_duty">On Duty</span>
+      </button>
+      {% else %}
+      <button type="submit" class="btn btn-sm bg-secondary bg-opacity-25 text-secondary px-3 py-1.5 fw-semibold rounded-pill border-0 d-inline-flex align-items-center shadow-xs" title="Click to switch to On Duty">
+        <i class="bi bi-circle-fill text-secondary me-1.5" style="font-size: 0.55rem;"></i> <span>Off Duty</span>
+      </button>
+      {% endif %}
+    </form>
+
+    <!-- Notification Bell -->
+    <a href="{% url 'notifications' %}?role=agronomist" class="nav-icon-circle position-relative" title="Notifications">
+      <i class="bi bi-bell"></i>
+      <span class="notification-badge-red">{{ unread_notifications_count|default:0 }}</span>
+    </a>
+
+    <!-- Profile Avatar -->
+    <a href="{% url 'profile' %}?role=agronomist" class="nav-user-pill text-decoration-none" title="Agronomist Profile">
+      <div class="nav-avatar-circle" style="background-color: var(--color-primary-green); color: white;">{{ agro_initials|default:"AS" }}</div>
+      <div class="d-none d-md-block text-start">
+        <span class="nav-user-name d-block">{{ agro_name|default:"Dr. Specialist" }}</span>
+        <span class="nav-user-role d-block" data-i18n="role_agronomist">Agronomist</span>
+      </div>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);" data-i18n="agro_dash_title">Diagnostic Review Center</h1>
+      <p class="text-muted small mb-0" data-i18n="agro_dash_sub">Evaluate crop symptoms, verify AI-assisted prescriptions, and guide farmers.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'agronomist_ai_assistance' %}" class="btn btn-sm text-white rounded-pill px-3 py-2" style="background-color: #8B5CF6;">
+        <i class="bi bi-cpu me-1"></i> <span data-i18n="btn_launch_scanner">Launch AI Symptom Scanner</span>
+      </a>
+      <a href="{% url 'agronomist_new_queries' %}" class="btn btn-sm btn-agri-primary rounded-pill px-3 py-2">
+        <i class="bi bi-inbox-fill me-1"></i> <span data-i18n="btn_view_new_q">View New Questions</span> ({{ new_queries_count|default:0 }})
+      </a>
+    </div>
+  </div>
+
+  <!-- 6 Clickable Metric Cards connecting to all functional sub-pages -->
+  <div class="row g-3 mb-4">
+    <!-- Card 1: New Questions -->
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="{% url 'agronomist_new_queries' %}" class="text-decoration-none">
+        <div class="stat-card h-100">
+          <div>
+            <div class="stat-title" data-i18n="stat_new_questions">New Questions</div>
+            <div class="stat-value text-warning">{{ new_queries_count|default:0 }}</div>
+          </div>
+          <div class="stat-icon-wrapper icon-yellow"><i class="bi bi-inbox-fill"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 2: Assigned -->
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="{% url 'agronomist_assigned_queries' %}" class="text-decoration-none">
+        <div class="stat-card h-100">
+          <div>
+            <div class="stat-title" data-i18n="stat_assigned_desk">My Assigned</div>
+            <div class="stat-value text-primary">{{ assigned_count|default:0 }}</div>
+          </div>
+          <div class="stat-icon-wrapper icon-blue"><i class="bi bi-person-check-fill"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 3: Awaiting Info -->
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="{% url 'agronomist_awaiting_info' %}" class="text-decoration-none">
+        <div class="stat-card h-100">
+          <div>
+            <div class="stat-title" data-i18n="stat_awaiting_info">Awaiting Info</div>
+            <div class="stat-value text-secondary">{{ awaiting_review|default:0 }}</div>
+          </div>
+          <div class="stat-icon-wrapper icon-forest"><i class="bi bi-clock-history"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 4: AI Drafts -->
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="{% url 'agronomist_ai_assistance' %}#draftsQueue" class="text-decoration-none">
+        <div class="stat-card h-100">
+          <div>
+            <div class="stat-title" data-i18n="stat_ai_drafts">AI Drafts</div>
+            <div class="stat-value" style="color: var(--color-ai-purple);">{{ ai_drafts_count|default:0 }}</div>
+          </div>
+          <div class="stat-icon-wrapper" style="background: rgba(139, 92, 246, 0.15); color: #8B5CF6;"><i class="bi bi-cpu-fill"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 5: Awaiting Review -->
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="{% url 'agronomist_assigned_queries' %}" class="text-decoration-none">
+        <div class="stat-card h-100">
+          <div>
+            <div class="stat-title" data-i18n="stat_review">Awaiting Review</div>
+            <div class="stat-value text-danger">{{ awaiting_review|default:0 }}</div>
+          </div>
+          <div class="stat-icon-wrapper icon-yellow"><i class="bi bi-hourglass-top"></i></div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Card 6: Resolved -->
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="{% url 'agronomist_resolved_queries' %}" class="text-decoration-none">
+        <div class="stat-card h-100">
+          <div>
+            <div class="stat-title" data-i18n="stat_resolved_today">Resolved Questions</div>
+            <div class="stat-value text-success">{{ resolved_count|default:0 }}</div>
+          </div>
+          <div class="stat-icon-wrapper icon-leaf"><i class="bi bi-check2-circle"></i></div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Active Farmer Queries Review Queue -->
+  <div class="agri-card mb-4">
+    <div class="agri-card-header d-flex justify-content-between align-items-center">
+      <h2 class="section-title-bold mb-0" data-i18n="queue_urgent_title">High-Priority Cases in Queue</h2>
+      <span class="small text-muted">Showing {{ recent_queries|length }} active case{{ recent_queries|length|pluralize }}</span>
+    </div>
+
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th data-i18n="col_query_id">Case ID & Question</th>
+            <th data-i18n="col_farmer_district">Farmer & Location</th>
+            <th data-i18n="table_crop">Crop</th>
+            <th data-i18n="col_growth_stage">Stage</th>
+            <th data-i18n="col_ai_confidence">AI Status</th>
+            <th class="text-end" data-i18n="col_action">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in recent_queries %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="question-crop-thumb" style="width: 44px; height: 44px;">
+                  {% if q.crop_slug == 'tomato' %}
+                  <img src="{% static 'images/crop-tomato.svg' %}" alt="Tomato">
+                  {% elif q.crop_slug == 'cotton' %}
+                  <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton">
+                  {% elif q.crop_slug == 'wheat' %}
+                  <img src="{% static 'images/crop-wheat.svg' %}" alt="Wheat">
+                  {% else %}
+                  <img src="{% static 'images/crop-rice.svg' %}" alt="Rice">
+                  {% endif %}
+                </div>
+                <div>
+                  <strong class="text-dark d-block mb-0.5">#{{ q.query_id|default:q.id }}: <span data-qtitle="{% if 'tomato' in q.title|lower %}q_title_tomato{% elif 'cotton' in q.title|lower %}q_title_cotton{% elif 'wheat' in q.title|lower %}q_title_wheat{% elif 'rice' in q.title|lower or 'paddy' in q.title|lower %}q_title_rice{% endif %}">{{ q.title }}</span></strong>
+                  <span class="small text-muted">{{ q.date }} &bull; {{ q.category }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <strong class="d-block small text-dark">{{ q.farmer_name|default:q.farmer|default:"Farmer" }}</strong>
+              <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ q.location|default:q.district }}</small>
+            </td>
+            <td><span class="badge bg-light text-dark border" data-crop="{{ q.crop }}">{{ q.crop }}</span></td>
+            <td><span class="small text-muted" data-stage="{{ q.stage }}">{{ q.stage }}</span></td>
+            <td>
+              {% if q.status == 'under_review' %}
+              <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #8B5CF6;">
+                <i class="bi bi-cpu-fill me-1"></i> <span data-i18n="status_ai_draft">AI Draft Ready</span>
+              </span>
+              {% elif q.status == 'resolved' %}
+              <span class="badge bg-success bg-opacity-10 text-success">
+                <i class="bi bi-check2-circle me-1"></i> <span data-i18n="status_doctor_signed">Doctor Signed</span>
+              </span>
+              {% else %}
+              <span class="badge bg-warning bg-opacity-25 text-dark border border-warning">
+                <i class="bi bi-hourglass-split me-1"></i> Pending Acceptance
+              </span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if q.status == 'pending' or not q.assigned_agronomist %}
+              <div class="d-inline-flex align-items-center gap-1">
+                <form method="POST" action="{% url 'agronomist_new_queries' %}" class="d-inline m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="query_id" value="{{ q.pk }}">
+                  <input type="hidden" name="action" value="accept">
+                  <button type="submit" class="btn btn-sm btn-success px-2.5 py-1 rounded-pill fw-semibold shadow-xs">
+                    <i class="bi bi-check-lg me-1"></i> Accept
+                  </button>
+                </form>
+                <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-outline-secondary px-2.5 py-1 rounded-pill">
+                  Review
+                </a>
+                <form method="POST" action="{% url 'agronomist_new_queries' %}" class="d-inline m-0" onsubmit="return confirm('Decline this case?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="query_id" value="{{ q.pk }}">
+                  <input type="hidden" name="action" value="decline">
+                  <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1 rounded-pill" title="Decline Case">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </form>
+              </div>
+              {% else %}
+              <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-agri-primary px-3 py-1.5">
+                <i class="bi bi-pencil-square me-1"></i> <span data-i18n="btn_diagnose_case">Review & Prescribe</span>
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+              <p class="mb-0 fw-semibold">No questions in review queue</p>
+              <small class="text-muted">New incoming questions will appear here automatically.</small>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

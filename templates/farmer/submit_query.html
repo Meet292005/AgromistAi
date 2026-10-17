@@ -1,0 +1,1398 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Ask Your Farming Question - AgriMist AI{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ask-hero-card {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #d8ebd9;
+    box-shadow: 0 4px 24px rgba(27, 67, 50, 0.06);
+    padding: 28px;
+  }
+  .voice-input-wrapper {
+    position: relative;
+    border: 2px solid #2D6A4F;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 12px 14px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 12px rgba(45, 106, 79, 0.08);
+  }
+  .voice-input-wrapper:focus-within {
+    box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.18);
+  }
+  .main-question-textarea {
+    border: none;
+    outline: none;
+    resize: none;
+    width: 100%;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #1f2937;
+    background: transparent;
+  }
+  .main-question-textarea::placeholder {
+    color: #9ca3af;
+  }
+  .btn-mic {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    color: #16a34a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .btn-mic:hover {
+    background: #16a34a;
+    color: #ffffff;
+    border-color: #16a34a;
+    transform: scale(1.06);
+  }
+  .btn-mic.listening, #btnVoiceTitle.listening {
+    background: #ef4444 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+    animation: mic-pulse 1.1s infinite;
+  }
+  @keyframes mic-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+    70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+  .voice-status-box {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    color: #991b1b;
+    margin-top: 8px;
+  }
+  .voice-status-box.active {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pulse-wave-dot {
+    width: 10px;
+    height: 10px;
+    background: #dc2626;
+    border-radius: 50%;
+    display: inline-block;
+    animation: wave-pulse 0.9s infinite alternate;
+  }
+  @keyframes wave-pulse {
+    from { transform: scale(0.8); opacity: 0.5; }
+    to { transform: scale(1.4); opacity: 1; }
+  }
+  .crop-pill-radio {
+    display: none;
+  }
+  .crop-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 1.5px solid #d1e7dd;
+    background: #f8faf8;
+    color: #2D6A4F;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .crop-pill-btn:hover {
+    border-color: #2D6A4F;
+    background: #e8f5e9;
+  }
+  .crop-pill-radio:checked + .crop-pill-btn {
+    background: #2D6A4F;
+    color: #ffffff;
+    border-color: #1B4332;
+    box-shadow: 0 2px 8px rgba(45, 106, 79, 0.25);
+  }
+  .topic-type-tab {
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #edf6f0;
+    color: #2D6A4F;
+    border: 1.5px solid #cce3d4;
+    transition: all 0.15s;
+  }
+  .topic-type-tab.active {
+    background: #1B4332;
+    color: #ffffff;
+    border-color: #1B4332;
+  }
+  .highlight-pulse {
+    animation: highlight-pulse-anim 1.5s ease-out;
+  }
+  @keyframes highlight-pulse-anim {
+    0% { background-color: rgba(45, 106, 79, 0.22); border-color: #2D6A4F; }
+    100% { background-color: #ffffff; }
+  }
+  .category-nav-pill {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border: 1px solid #e2ebe4;
+    background: #fbfdfb;
+    color: #374151;
+    transition: all 0.2s;
+  }
+  .category-nav-pill:hover, .category-nav-pill.active {
+    background: #1B4332;
+    color: #ffffff;
+    border-color: #1B4332;
+  }
+  .question-item-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .question-item-card:hover {
+    border-color: #2D6A4F;
+    background: #f0fdf4;
+    transform: translateX(4px);
+  }
+  .question-item-card .q-text {
+    font-size: 0.92rem;
+    color: #1f2937;
+    font-weight: 500;
+  }
+  .question-item-card .q-arrow {
+    color: #2D6A4F;
+    font-size: 1.1rem;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+  }
+  .question-item-card:hover .q-arrow {
+    opacity: 1;
+  }
+  .expand-card-toggle {
+    background: #f7faf7;
+    border: 1.5px dashed #b7e4c7;
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .expand-card-toggle:hover {
+    background: #edf7ef;
+    border-color: #2D6A4F;
+  }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'farmer_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'submit_query' %}" class="sidebar-link active">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span>Ask Question</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_queries' %}" class="sidebar-link">
+          <i class="bi bi-journal-text"></i>
+          <span>My Queries</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_farm' %}" class="sidebar-link">
+          <i class="bi bi-flower2"></i>
+          <span>My Farm</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'crop_guide' %}" class="sidebar-link">
+          <i class="bi bi-book-fill"></i>
+          <span>Crop Guide</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span>Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span>Help & Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-tree text-success opacity-50 fs-2"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50">
+      Better crops,<br>brighter tomorrows.
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_farmer_portal">Farmer</a> &nbsp;/&nbsp; <strong class="text-dark" data-i18n="nav_ask">Ask Question</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Change Language">
+        <i class="bi bi-globe2"></i>
+        <span id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'my_queries' %}" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1">
+      <i class="bi bi-journal-text me-1"></i> <span data-i18n="nav_queries">My Questions</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0" style="max-width: 880px;">
+
+  <!-- Header Banner -->
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: #1B4332;" data-i18n="submit_q_header_title">🌱 AgriMist AI — Ask Your Farming Question</h1>
+      <p class="text-muted small mb-0" data-i18n="submit_q_header_desc">Type or speak your crop inquiry in your own words, or pick from common questions below.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill">
+        <i class="bi bi-broadcast me-1"></i> <span data-i18n="voice_enabled">Voice Enabled</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2.5 small mb-3" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Core Ask Question Form Card -->
+  <div class="ask-hero-card mb-4">
+    <form method="POST" action="{% url 'submit_query' %}" enctype="multipart/form-data" id="askFarmingForm" class="needs-validation" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="category" id="selectedCategoryInput" value="Crop Diseases & Plant Health">
+
+      <!-- 1. WHAT IS THIS QUESTION ABOUT? (CROPS & OUTSIDE TOPICS) -->
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <label class="form-label small fw-bold text-dark d-flex align-items-center gap-1 mb-0">
+            <i class="bi bi-tag-fill text-success"></i> <span data-i18n="step1_about_label">1. What is this question about?</span> <span class="text-danger">*</span>
+          </label>
+          <!-- Topic Group Filter Tabs -->
+          <div class="d-flex gap-1">
+            <button type="button" class="topic-type-tab active" id="tabShowCrops" data-i18n="tab_major_crops">
+              🌾 Specific Crop Health & Disease
+            </button>
+            <button type="button" class="topic-type-tab" id="tabShowNonCrops" data-i18n="tab_outside_crops">
+              💬 General / Normal Farming Question
+            </button>
+          </div>
+        </div>
+
+        <!-- Group A: Major Field Crops -->
+        <div id="cropPillsCrops" class="d-flex flex-wrap gap-2">
+          {% for crop_name in common_crops %}
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="crop_{{ forloop.counter }}" value="{{ crop_name }}" {% if prefill_crop %}{% if prefill_crop|lower in crop_name|lower %}checked{% endif %}{% else %}{% if forloop.first %}checked{% endif %}{% endif %}>
+            <label class="crop-pill-btn" for="crop_{{ forloop.counter }}">
+              <i class="bi bi-check2"></i> <span data-crop="{{ crop_name }}">{{ crop_name }}</span>
+            </label>
+          </div>
+          {% endfor %}
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="crop_other" value="Other">
+            <label class="crop-pill-btn" for="crop_other">
+              <i class="bi bi-pencil-square"></i> <span data-i18n="crop_other">Other Crop</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Group B: Non-Crop & General Question Topics -->
+        <div id="cropPillsNonCrops" class="d-flex flex-wrap gap-2 d-none">
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_general" value="General Farming" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_general">
+              💬 <span data-i18n="topic_general">General Farming Question</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_soil" value="Soil Health & Fertilizers" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_soil">
+              🧪 <span data-i18n="topic_soil">Soil & Fertilizers</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_weather" value="Weather & Seasonal Risks" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_weather">
+              🌦️ <span data-i18n="topic_weather">Weather & Rain Risks</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_schemes" value="Government Schemes & Subsidies" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_schemes">
+              🏛️ <span data-i18n="topic_schemes">Govt Schemes & Subsidy</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_irrigation" value="Irrigation & Water Management" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_irrigation">
+              💧 <span data-i18n="topic_irrigation">Irrigation & Drip Setup</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_machinery" value="Farm Equipment & Machinery" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_machinery">
+              🚜 <span data-i18n="topic_machinery">Farm Equipment & Tools</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_pests" value="Insects & Pest Control" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_pests">
+              🐛 <span data-i18n="topic_pests">Insects & Pest Control</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" class="crop-pill-radio" name="crop_name" id="topic_other_outside" value="Other" data-is-outside="true">
+            <label class="crop-pill-btn" for="topic_other_outside">
+              ✍️ <span data-i18n="topic_other_outside">Other Farm Topic</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Custom Topic / Outside Crop Input -->
+        <div class="mt-2" id="customCropWrapper" style="display: none;">
+          <label class="form-label small fw-semibold text-muted mb-1" id="customCropLabel" data-i18n="specify_topic_label">Specify Topic or Crop Name:</label>
+          <input type="text" class="form-control form-control-custom" id="customCropName" name="custom_crop_name" placeholder="e.g. Solar Pump Subsidy, Drip System Clogging, Soil Salinity, Borewell Water..." data-i18n-placeholder="specify_topic_placeholder">
+        </div>
+      </div>
+
+      <!-- 2. QUESTION TITLE WITH MICROPHONE OPTION -->
+      <div class="mb-3">
+        <label for="questionTitleInput" class="form-label small fw-bold text-dark d-flex align-items-center justify-content-between mb-1">
+          <span>
+            <i class="bi bi-card-heading text-success me-1"></i> <span data-i18n="step2_title_label">2. Question Title</span> <span class="text-danger">*</span>
+          </span>
+          <span class="text-muted" style="font-size: 0.76rem;" data-i18n="step2_title_sub">One-line summary for agronomists</span>
+        </label>
+        <div class="input-group">
+          <input 
+            type="text" 
+            class="form-control form-control-custom" 
+            id="questionTitleInput" 
+            name="title" 
+            value="{{ prefill_title|default:'' }}"
+            placeholder="e.g. Why are my crop leaves turning yellow? / Best fertilizer dosage for wheat"
+            data-i18n-placeholder="step2_title_placeholder"
+            required
+          >
+          <button type="button" class="btn btn-outline-success px-3 d-flex align-items-center gap-1.5" id="btnVoiceTitle" title="Click to speak question title" style="border-radius: 0 10px 10px 0;">
+            <i class="bi bi-mic-fill fs-5" id="micTitleIcon"></i>
+            <span class="small fw-semibold d-none d-sm-inline" id="micTitleLabel" data-i18n="speak_title_btn">Speak Title</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. QUESTION DETAILS & VOICE INPUT -->
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+          <label for="mainQuestionInput" class="form-label small fw-bold text-dark mb-0">
+            <i class="bi bi-chat-quote-fill text-success me-1"></i> <span data-i18n="step3_details_label">3. Question Details & Voice Input</span> <span class="text-muted fw-normal" data-i18n="step3_speak_type">(Speak or Type)</span>
+          </label>
+          <div class="d-flex align-items-center gap-2">
+            <!-- Voice Language Selector -->
+            <div class="d-flex align-items-center gap-1">
+              <span class="text-muted small" style="font-size: 0.76rem;"><i class="bi bi-translate"></i> <span data-i18n="voice_lang_label">Language:</span></span>
+              <select class="form-select form-select-sm py-0 px-2" id="voiceLangSelect" style="font-size: 0.78rem; width: auto;" title="Dictation Language">
+                <option value="en-IN" selected>English (India)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+                <option value="mr-IN">मराठी (Marathi)</option>
+                <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
+                <option value="te-IN">తెలుగు (Telugu)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="en-US">English (US)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="voice-input-wrapper">
+          <div class="d-flex align-items-start gap-2">
+            <textarea 
+              class="main-question-textarea" 
+              id="mainQuestionInput" 
+              name="description" 
+              rows="3" 
+              placeholder="Speak with the mic or type detailed symptoms here... (e.g., When did it start? What color spots? Any sprays applied?)"
+              data-i18n-placeholder="details_placeholder"
+            ></textarea>
+            
+            <!-- Microphone Button for Details -->
+            <div class="d-flex flex-column align-items-center gap-1 flex-shrink-0">
+              <button type="button" class="btn-mic" id="btnVoiceRecord" title="Click to speak detailed symptoms">
+                <i class="bi bi-mic-fill" id="micIcon"></i>
+              </button>
+              <span class="text-muted" style="font-size: 0.68rem; font-weight: 600;" id="micStatusLabel" data-i18n="mic_speak_label">Speak</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Live Status Bar -->
+        <div class="voice-status-box" id="voiceStatusBox">
+          <div class="d-flex align-items-center gap-2">
+            <span class="pulse-wave-dot"></span>
+            <span class="fw-semibold text-danger" id="voiceStatusText" data-i18n="mic_listening_msg">Listening... Speak clearly into your mic.</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-pill" id="btnStopVoice" style="font-size: 0.75rem;" data-i18n="mic_done_btn">
+            <i class="bi bi-stop-circle me-1"></i> Done Speaking
+          </button>
+        </div>
+
+        <!-- Microphone Permission / Browser Alert (Hidden by default) -->
+        <div class="alert alert-warning py-2 px-3 small mt-2 mb-0" id="micAlertBox" style="display: none;">
+          <div class="d-flex align-items-center justify-content-between">
+            <span id="micAlertText">Microphone notice</span>
+            <button type="button" class="btn-close py-1" onclick="document.getElementById('micAlertBox').style.display='none'"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. EXPANDABLE SECTION: MORE CROP DETAILS (COLLAPSIBLE) -->
+      <div class="mb-3">
+        <div class="expand-card-toggle d-flex align-items-center justify-content-between" data-bs-toggle="collapse" data-bs-target="#moreCropDetails" aria-expanded="false" role="button">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-sliders text-success fs-5"></i>
+            <div>
+              <strong class="d-block text-dark small"><span data-i18n="extra_details_title">Add Extra Crop & Field Details</span> <span class="text-muted fw-normal" data-i18n="label_optional">(Optional)</span></strong>
+              <span class="text-muted" style="font-size: 0.78rem;" data-i18n="extra_details_sub">Add variety, growth stage, previous sprays, or photo for more precise advice</span>
+            </div>
+          </div>
+          <i class="bi bi-chevron-down text-success fw-bold" id="expandChevron"></i>
+        </div>
+
+        <!-- Collapsible Content -->
+        <div class="collapse mt-3" id="moreCropDetails">
+          <div class="p-3 rounded-3 bg-light border">
+            <div class="row g-3">
+              <!-- Crop Variety -->
+              <div class="col-sm-6">
+                <label for="cropVariety" class="form-label small fw-semibold">Crop Variety / Hybrid</label>
+                <input type="text" class="form-control form-control-custom bg-white" id="cropVariety" name="crop_variety" placeholder="e.g. Bollgard II, GW 496, Abhinav F1">
+              </div>
+
+              <!-- Growth Stage -->
+              <div class="col-sm-6">
+                <label for="growthStage" class="form-label small fw-semibold">Growth Stage</label>
+                <select class="form-select form-control-custom bg-white" id="growthStage" name="growth_stage">
+                  <option value="" selected>Not Applicable / General Inquiry</option>
+                  <option value="Vegetative Stage">Vegetative Growth Stage</option>
+                  <option value="Seedling / Tillering">Seedling / Tillering (Young Plants)</option>
+                  <option value="Flowering / Budding">Flowering / Budding</option>
+                  <option value="Fruit / Boll Formation">Fruit / Boll / Earhead Formation</option>
+                  <option value="Maturity / Harvest">Near Harvesting</option>
+                </select>
+              </div>
+
+              <!-- Additional Observations Text -->
+              <div class="col-12">
+                <label for="queryDescription" class="form-label small fw-semibold">Detailed Symptoms / Notes</label>
+                <textarea class="form-control form-control-custom bg-white" id="queryDescription" name="description" rows="2" placeholder="Mention when it started, weather conditions (recent rain/heat), or specific parts of the plant affected..."></textarea>
+              </div>
+
+              <!-- Previous Sprays/Fertilizers Used -->
+              <div class="col-12">
+                <label for="previousTreatments" class="form-label small fw-semibold">Sprays or Fertilizers Used in Last 15 Days</label>
+                <input type="text" class="form-control form-control-custom bg-white" id="previousTreatments" name="previous_treatments" placeholder="e.g. Sprayed Neem oil 4 days ago, Urea applied at sowing">
+              </div>
+
+              <!-- Farm Location -->
+              <div class="col-sm-6">
+                <label for="farmDistrict" class="form-label small fw-semibold">District</label>
+                <input type="text" class="form-control form-control-custom bg-white" id="farmDistrict" name="district" value="{{ farmer_district|default:'' }}">
+              </div>
+              <div class="col-sm-6">
+                <label for="farmState" class="form-label small fw-semibold">State</label>
+                <input type="text" class="form-control form-control-custom bg-white" id="farmState" name="state" value="{{ farmer_state|default:'' }}">
+              </div>
+
+              <!-- Optional Photo Upload -->
+              <div class="col-12">
+                <label for="cropImageInput" class="form-label small fw-semibold">Attach Crop Photo (Optional)</label>
+                <input type="file" class="form-control form-control-custom bg-white" id="cropImageInput" name="crop_image" accept="image/*">
+                <div class="form-text small text-muted">Clear leaf/stem photo helps agronomists verify plant disease.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBMIT ACTION -->
+      <div class="d-flex align-items-center gap-3">
+        <button type="submit" class="btn btn-login-primary flex-grow-1 py-2.5 fs-6" id="btnSubmitQuery">
+          <i class="bi bi-send-fill me-2"></i> <span data-i18n="btn_submit_query">Ask Question</span>
+        </button>
+        <a href="{% url 'farmer_dashboard' %}" class="btn btn-outline-secondary px-4 py-2.5" data-i18n="btn_cancel">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. FREQUENTLY ASKED QUESTIONS LIBRARY (6 CATEGORIES) -->
+  <div class="agri-card p-4">
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+      <div>
+        <h5 class="fw-bold mb-0 text-dark">
+          <i class="bi bi-lightbulb-fill text-warning me-1"></i> <span data-i18n="common_questions_title">Common Farming Questions</span>
+        </h5>
+        <span class="small text-muted" data-i18n="common_questions_sub">Click any question below to automatically put it in your question box:</span>
+      </div>
+    </div>
+
+    <!-- Category Tabs Navigation -->
+    <div class="d-flex gap-2 flex-wrap mb-3" id="categoryNav">
+      <button type="button" class="category-nav-pill active" data-category-target="cat_diseases" data-i18n="cat_tab_diseases">
+        🌿 Crop Diseases
+      </button>
+      <button type="button" class="category-nav-pill" data-category-target="cat_pests" data-i18n="cat_tab_pests">
+        🐛 Pest Management
+      </button>
+      <button type="button" class="category-nav-pill" data-category-target="cat_fertilizers" data-i18n="cat_tab_fertilizers">
+        🧪 Fertilizers & Nutrients
+      </button>
+      <button type="button" class="category-nav-pill" data-category-target="cat_irrigation" data-i18n="cat_tab_irrigation">
+        💧 Irrigation & Water
+      </button>
+      <button type="button" class="category-nav-pill" data-category-target="cat_seeds" data-i18n="cat_tab_seeds">
+        🌾 Seeds & Sowing
+      </button>
+      <button type="button" class="category-nav-pill" data-category-target="cat_weather" data-i18n="cat_tab_weather">
+        🌦️ Weather & Risks
+      </button>
+    </div>
+
+    <!-- Questions Container by Category -->
+    <div id="categoryQuestionsContent">
+
+      <!-- Category 1: Crop Diseases & Plant Health -->
+      <div class="category-pane" id="cat_diseases">
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Why are my crop leaves turning yellow?" data-q-id="cq_d1">
+          <span class="q-text" data-i18n="cq_d1">Why are my crop leaves turning yellow?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Why are black spots appearing on my plant leaves?" data-q-id="cq_d2">
+          <span class="q-text" data-i18n="cq_d2">Why are black spots appearing on my plant leaves?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Why are my plants wilting even after watering?" data-q-id="cq_d3">
+          <span class="q-text" data-i18n="cq_d3">Why are my plants wilting even after watering?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="How can I identify a disease affecting my crop?" data-q-id="cq_d4">
+          <span class="q-text" data-i18n="cq_d4">How can I identify a disease affecting my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Why are my plant leaves drying or curling?" data-q-id="cq_d5">
+          <span class="q-text" data-i18n="cq_d5">Why are my plant leaves drying or curling?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="How can I prevent diseases from spreading in my field?" data-q-id="cq_d6">
+          <span class="q-text" data-i18n="cq_d6">How can I prevent diseases from spreading in my field?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Why are my plants growing slowly?" data-q-id="cq_d7">
+          <span class="q-text" data-i18n="cq_d7">Why are my plants growing slowly?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="What should I do if my plant roots are rotting?" data-q-id="cq_d8">
+          <span class="q-text" data-i18n="cq_d8">What should I do if my plant roots are rotting?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Why are flowers falling off my plants?" data-q-id="cq_d9">
+          <span class="q-text" data-i18n="cq_d9">Why are flowers falling off my plants?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Crop Diseases & Plant Health" data-question="Can you help identify my crop disease from symptoms?" data-q-id="cq_d10">
+          <span class="q-text" data-i18n="cq_d10">Can you help identify my crop disease from symptoms?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+      </div>
+
+      <!-- Category 2: Insects & Pest Management -->
+      <div class="category-pane" id="cat_pests" style="display: none;">
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="Which insect is damaging my crop?" data-q-id="cq_p1">
+          <span class="q-text" data-i18n="cq_p1">Which insect is damaging my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="How can I control whiteflies in my cotton crop?" data-q-id="cq_p2">
+          <span class="q-text" data-i18n="cq_p2">How can I control whiteflies in my cotton crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="Why are holes appearing in my crop leaves?" data-q-id="cq_p3">
+          <span class="q-text" data-i18n="cq_p3">Why are holes appearing in my crop leaves?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="How can I identify aphids on my plants?" data-q-id="cq_p4">
+          <span class="q-text" data-i18n="cq_p4">How can I identify aphids on my plants?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="How can I protect my crop from caterpillars?" data-q-id="cq_p5">
+          <span class="q-text" data-i18n="cq_p5">How can I protect my crop from caterpillars?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="How can I prevent pests from spreading across my field?" data-q-id="cq_p6">
+          <span class="q-text" data-i18n="cq_p6">How can I prevent pests from spreading across my field?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="What are some natural ways to control crop pests?" data-q-id="cq_p7">
+          <span class="q-text" data-i18n="cq_p7">What are some natural ways to control crop pests?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="How can I protect my crop without excessive pesticide use?" data-q-id="cq_p8">
+          <span class="q-text" data-i18n="cq_p8">How can I protect my crop without excessive pesticide use?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="How can I identify the early signs of a pest attack?" data-q-id="cq_p9">
+          <span class="q-text" data-i18n="cq_p9">How can I identify the early signs of a pest attack?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Insects & Pest Management" data-question="What should I do if a pest attack is spreading rapidly?" data-q-id="cq_p10">
+          <span class="q-text" data-i18n="cq_p10">What should I do if a pest attack is spreading rapidly?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+      </div>
+
+      <!-- Category 3: Fertilizers & Nutrient Deficiencies -->
+      <div class="category-pane" id="cat_fertilizers" style="display: none;">
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="Which fertilizer is suitable for my crop?" data-q-id="cq_f1">
+          <span class="q-text" data-i18n="cq_f1">Which fertilizer is suitable for my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="Why are my plants turning yellow?" data-q-id="cq_f2">
+          <span class="q-text" data-i18n="cq_f2">Why are my plants turning yellow?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="How can I identify a nutrient deficiency in my plants?" data-q-id="cq_f3">
+          <span class="q-text" data-i18n="cq_f3">How can I identify a nutrient deficiency in my plants?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="What is the difference between NPK, urea and DAP?" data-q-id="cq_f4">
+          <span class="q-text" data-i18n="cq_f4">What is the difference between NPK, urea and DAP?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="When should I apply fertilizer to my crop?" data-q-id="cq_f5">
+          <span class="q-text" data-i18n="cq_f5">When should I apply fertilizer to my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="How can I improve soil fertility?" data-q-id="cq_f6">
+          <span class="q-text" data-i18n="cq_f6">How can I improve soil fertility?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="Should I use organic manure or chemical fertilizers?" data-q-id="cq_f7">
+          <span class="q-text" data-i18n="cq_f7">Should I use organic manure or chemical fertilizers?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="How can I understand my Soil Health Card?" data-q-id="cq_f8">
+          <span class="q-text" data-i18n="cq_f8">How can I understand my Soil Health Card?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="Can excessive fertilizer damage my plants?" data-q-id="cq_f9">
+          <span class="q-text" data-i18n="cq_f9">Can excessive fertilizer damage my plants?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Fertilizers & Nutrient Deficiencies" data-question="How can I reduce fertilizer costs while maintaining crop health?" data-q-id="cq_f10">
+          <span class="q-text" data-i18n="cq_f10">How can I reduce fertilizer costs while maintaining crop health?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+      </div>
+
+      <!-- Category 4: Irrigation & Water Management -->
+      <div class="category-pane" id="cat_irrigation" style="display: none;">
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="How often should I water my crop?" data-q-id="cq_i1">
+          <span class="q-text" data-i18n="cq_i1">How often should I water my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="How much water does my crop need?" data-q-id="cq_i2">
+          <span class="q-text" data-i18n="cq_i2">How much water does my crop need?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="Why are my plants wilting despite regular irrigation?" data-q-id="cq_i3">
+          <span class="q-text" data-i18n="cq_i3">Why are my plants wilting despite regular irrigation?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="Is drip irrigation suitable for my farm?" data-q-id="cq_i4">
+          <span class="q-text" data-i18n="cq_i4">Is drip irrigation suitable for my farm?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="How can I reduce water wastage in farming?" data-q-id="cq_i5">
+          <span class="q-text" data-i18n="cq_i5">How can I reduce water wastage in farming?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="What should I do if water is collecting in my field?" data-q-id="cq_i6">
+          <span class="q-text" data-i18n="cq_i6">What should I do if water is collecting in my field?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="How can I protect my crops during a dry spell?" data-q-id="cq_i7">
+          <span class="q-text" data-i18n="cq_i7">How can I protect my crops during a dry spell?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="How can I check whether my soil has enough moisture?" data-q-id="cq_i8">
+          <span class="q-text" data-i18n="cq_i8">How can I check whether my soil has enough moisture?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="Which irrigation method is best for my soil type?" data-q-id="cq_i9">
+          <span class="q-text" data-i18n="cq_i9">Which irrigation method is best for my soil type?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Irrigation & Water Management" data-question="How can I manage irrigation when water is limited?" data-q-id="cq_i10">
+          <span class="q-text" data-i18n="cq_i10">How can I manage irrigation when water is limited?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+      </div>
+
+      <!-- Category 5: Seeds & Sowing -->
+      <div class="category-pane" id="cat_seeds" style="display: none;">
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="Which crop is suitable for my region and soil?" data-q-id="cq_s1">
+          <span class="q-text" data-i18n="cq_s1">Which crop is suitable for my region and soil?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="Which seed variety should I choose for my farm?" data-q-id="cq_s2">
+          <span class="q-text" data-i18n="cq_s2">Which seed variety should I choose for my farm?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="When is the best time to sow my crop?" data-q-id="cq_s3">
+          <span class="q-text" data-i18n="cq_s3">When is the best time to sow my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="How can I identify good-quality seeds?" data-q-id="cq_s4">
+          <span class="q-text" data-i18n="cq_s4">How can I identify good-quality seeds?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="What is the recommended seed rate for my crop?" data-q-id="cq_s5">
+          <span class="q-text" data-i18n="cq_s5">What is the recommended seed rate for my crop?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="Should I treat seeds before sowing?" data-q-id="cq_s6">
+          <span class="q-text" data-i18n="cq_s6">Should I treat seeds before sowing?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="Why are my seeds not germinating?" data-q-id="cq_s7">
+          <span class="q-text" data-i18n="cq_s7">Why are my seeds not germinating?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="What spacing should I maintain between plants?" data-q-id="cq_s8">
+          <span class="q-text" data-i18n="cq_s8">What spacing should I maintain between plants?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="Which crops are suitable for the current season?" data-q-id="cq_s9">
+          <span class="q-text" data-i18n="cq_s9">Which crops are suitable for the current season?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Seeds & Sowing" data-question="How can I reduce the risk of crop failure during sowing?" data-q-id="cq_s10">
+          <span class="q-text" data-i18n="cq_s10">How can I reduce the risk of crop failure during sowing?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+      </div>
+
+      <!-- Category 6: Weather & Seasonal Risks -->
+      <div class="category-pane" id="cat_weather" style="display: none;">
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="Is rain expected in my area?" data-q-id="cq_w1">
+          <span class="q-text" data-i18n="cq_w1">Is rain expected in my area?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="Should I irrigate my crop before rainfall?" data-q-id="cq_w2">
+          <span class="q-text" data-i18n="cq_w2">Should I irrigate my crop before rainfall?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="How can I protect my crops from heavy rain?" data-q-id="cq_w3">
+          <span class="q-text" data-i18n="cq_w3">How can I protect my crops from heavy rain?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="What should I do during a heatwave?" data-q-id="cq_w4">
+          <span class="q-text" data-i18n="cq_w4">What should I do during a heatwave?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="How can I protect my crop from frost?" data-q-id="cq_w5">
+          <span class="q-text" data-i18n="cq_w5">How can I protect my crop from frost?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="How can I manage my crops during a long dry spell?" data-q-id="cq_w6">
+          <span class="q-text" data-i18n="cq_w6">How can I manage my crops during a long dry spell?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="How does high humidity affect crop diseases?" data-q-id="cq_w7">
+          <span class="q-text" data-i18n="cq_w7">How does high humidity affect crop diseases?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="Is it safe to spray pesticides before rain?" data-q-id="cq_w8">
+          <span class="q-text" data-i18n="cq_w8">Is it safe to spray pesticides before rain?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="How can I protect crops from strong winds?" data-q-id="cq_w9">
+          <span class="q-text" data-i18n="cq_w9">How can I protect crops from strong winds?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+        <div class="question-item-card" data-category="Weather & Seasonal Risks" data-question="What precautions should I take when the weather changes suddenly?" data-q-id="cq_w10">
+          <span class="q-text" data-i18n="cq_w10">What precautions should I take when the weather changes suddenly?</span>
+          <i class="bi bi-arrow-right-circle-fill q-arrow"></i>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // 1. DOM References
+  const form = document.getElementById('askFarmingForm');
+  const titleInput = document.getElementById('questionTitleInput');
+  const questionInput = document.getElementById('mainQuestionInput');
+  const selectedCatInput = document.getElementById('selectedCategoryInput');
+  const customCropWrapper = document.getElementById('customCropWrapper');
+  const customCropName = document.getElementById('customCropName');
+  const customCropLabel = document.getElementById('customCropLabel');
+  const tabShowCrops = document.getElementById('tabShowCrops');
+  const tabShowNonCrops = document.getElementById('tabShowNonCrops');
+  const cropPillsCrops = document.getElementById('cropPillsCrops');
+  const cropPillsNonCrops = document.getElementById('cropPillsNonCrops');
+
+  const btnVoiceTitle = document.getElementById('btnVoiceTitle');
+  const micTitleIcon = document.getElementById('micTitleIcon');
+  const micTitleLabel = document.getElementById('micTitleLabel');
+
+  const btnVoice = document.getElementById('btnVoiceRecord');
+  const micIcon = document.getElementById('micIcon');
+  const micStatusLabel = document.getElementById('micStatusLabel');
+  const voiceLangSelect = document.getElementById('voiceLangSelect');
+  const voiceStatusBox = document.getElementById('voiceStatusBox');
+  const voiceStatusText = document.getElementById('voiceStatusText');
+  const btnStopVoice = document.getElementById('btnStopVoice');
+  const micAlertBox = document.getElementById('micAlertBox');
+  const micAlertText = document.getElementById('micAlertText');
+
+  let userManuallyTypedTitle = titleInput.value.trim().length > 0;
+  titleInput.addEventListener('input', () => {
+    if (titleInput.value.trim().length > 0) {
+      userManuallyTypedTitle = true;
+      titleInput.classList.remove('is-invalid');
+    }
+  });
+
+  // 2. Category Tab Switching (Crops vs Outside Topics)
+  if (tabShowCrops && tabShowNonCrops) {
+    tabShowCrops.addEventListener('click', () => {
+      tabShowCrops.classList.add('active');
+      tabShowNonCrops.classList.remove('active');
+      cropPillsCrops.classList.remove('d-none');
+      cropPillsNonCrops.classList.add('d-none');
+      cropPillsCrops.style.removeProperty('display');
+      cropPillsNonCrops.style.removeProperty('display');
+      const checkedInNonCrops = cropPillsNonCrops.querySelector('input[type="radio"]:checked');
+      if (checkedInNonCrops) {
+        checkedInNonCrops.checked = false;
+        const firstCrop = cropPillsCrops.querySelector('input[type="radio"]');
+        if (firstCrop) {
+          firstCrop.checked = true;
+          firstCrop.dispatchEvent(new Event('change'));
+        }
+      }
+    });
+
+    tabShowNonCrops.addEventListener('click', () => {
+      tabShowNonCrops.classList.add('active');
+      tabShowCrops.classList.remove('active');
+      cropPillsCrops.classList.add('d-none');
+      cropPillsNonCrops.classList.remove('d-none');
+      cropPillsCrops.style.removeProperty('display');
+      cropPillsNonCrops.style.removeProperty('display');
+      const checkedInCrops = cropPillsCrops.querySelector('input[type="radio"]:checked');
+      if (checkedInCrops) {
+        checkedInCrops.checked = false;
+        const firstTopic = cropPillsNonCrops.querySelector('input[type="radio"]');
+        if (firstTopic) {
+          firstTopic.checked = true;
+          firstTopic.dispatchEvent(new Event('change'));
+        }
+      }
+    });
+  }
+
+  // 3. Radio Pill Selection & Custom Topic Toggling
+  const allTopicRadios = document.querySelectorAll('input[name="crop_name"]');
+  allTopicRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      const isOutside = this.getAttribute('data-is-outside') === 'true';
+      const val = this.value;
+
+      if (val === 'Other') {
+        customCropWrapper.style.display = 'block';
+        customCropName.required = true;
+        customCropName.focus();
+        if (isOutside) {
+          customCropLabel.textContent = 'Specify Outside Farm Topic / Equipment / Scheme:';
+          customCropName.placeholder = 'e.g. Solar Pump Subsidy, Drip System Clogging, Soil Salinity...';
+          selectedCatInput.value = 'General Farming & Agronomy';
+        } else {
+          customCropLabel.textContent = 'Specify Crop Name:';
+          customCropName.placeholder = 'e.g. Pomegranate, Banana, Garlic, Turmeric, Cumin...';
+          selectedCatInput.value = 'Crop Diseases & Plant Health';
+        }
+      } else {
+        customCropWrapper.style.display = 'none';
+        customCropName.required = false;
+        if (isOutside) {
+          selectedCatInput.value = val;
+        } else {
+          selectedCatInput.value = 'Crop Diseases & Plant Health';
+        }
+      }
+    });
+  });
+
+  // 4. Common Question Category Navigation Pills
+  const catPills = document.querySelectorAll('.category-nav-pill');
+  const catPanes = document.querySelectorAll('.category-pane');
+
+  catPills.forEach(pill => {
+    pill.addEventListener('click', function() {
+      catPills.forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      const targetId = this.getAttribute('data-category-target');
+      catPanes.forEach(pane => {
+        pane.style.display = (pane.id === targetId) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // 5. Clicking Any Common Question Auto-Fills Title & Context
+  const questionCards = document.querySelectorAll('.question-item-card');
+  questionCards.forEach(card => {
+    card.addEventListener('click', function() {
+      const qTextEl = this.querySelector('.q-text');
+      const chosenQuestion = qTextEl ? qTextEl.innerText.trim() : (this.getAttribute('data-question') || '');
+      const category = this.getAttribute('data-category') || '';
+
+      titleInput.value = chosenQuestion;
+      userManuallyTypedTitle = true;
+      selectedCatInput.value = category;
+
+      // Smart topic alignment
+      const catText = category.toLowerCase();
+      if (catText.includes('fertilizer') || catText.includes('nutrient')) {
+        const soil = document.getElementById('topic_soil');
+        if (soil) {
+          tabShowNonCrops.click();
+          soil.checked = true;
+          soil.dispatchEvent(new Event('change'));
+        }
+      } else if (catText.includes('irrigation') || catText.includes('water')) {
+        const water = document.getElementById('topic_irrigation');
+        if (water) {
+          tabShowNonCrops.click();
+          water.checked = true;
+          water.dispatchEvent(new Event('change'));
+        }
+      } else if (catText.includes('pest') || catText.includes('insect')) {
+        if (chosenQuestion.toLowerCase().includes('cotton') || chosenQuestion.includes('कपास') || chosenQuestion.includes('કપાસ')) {
+          tabShowCrops.click();
+          const cotton = document.querySelector('input[name="crop_name"][value*="Cotton"]');
+          if (cotton) {
+            cotton.checked = true;
+            cotton.dispatchEvent(new Event('change'));
+          }
+        } else {
+          const pest = document.getElementById('topic_pests');
+          if (pest) {
+            tabShowNonCrops.click();
+            pest.checked = true;
+            pest.dispatchEvent(new Event('change'));
+          }
+        }
+      } else if (catText.includes('weather')) {
+        const weather = document.getElementById('topic_weather');
+        if (weather) {
+          tabShowNonCrops.click();
+          weather.checked = true;
+          weather.dispatchEvent(new Event('change'));
+        }
+      } else if (catText.includes('seed')) {
+        tabShowCrops.click();
+      }
+
+      // Smooth scroll back to Title with focus & pulse animation
+      titleInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      titleInput.focus();
+      titleInput.classList.add('highlight-pulse');
+      setTimeout(() => titleInput.classList.remove('highlight-pulse'), 1500);
+    });
+  });
+
+  // 6. Chevron toggle animation for extra details
+  const moreDetails = document.getElementById('moreCropDetails');
+  const chevron = document.getElementById('expandChevron');
+
+  if (moreDetails && chevron) {
+    moreDetails.addEventListener('show.bs.collapse', function () {
+      chevron.classList.replace('bi-chevron-down', 'bi-chevron-up');
+    });
+    moreDetails.addEventListener('hide.bs.collapse', function () {
+      chevron.classList.replace('bi-chevron-up', 'bi-chevron-down');
+    });
+  }
+
+  // 7. Unified Speech-to-Text Recognition Engine (Web Speech API)
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    let isRecording = false;
+    let activeTarget = 'title'; // 'title' or 'details'
+    let finalTranscript = '';
+    let startingText = '';
+
+    const langCodeMap = {
+      en: 'en-IN',
+      hi: 'hi-IN',
+      gu: 'gu-IN',
+      mr: 'mr-IN',
+      pa: 'pa-IN',
+      te: 'te-IN'
+    };
+
+    function syncVoiceLang(lang) {
+      const code = langCodeMap[lang] || 'en-IN';
+      if (voiceLangSelect) {
+        voiceLangSelect.value = code;
+      }
+      recognition.lang = code;
+    }
+
+    // Auto-sync with site language on initial load
+    const activeSiteLang = localStorage.getItem('agrimist_lang') || 'en';
+    syncVoiceLang(activeSiteLang);
+
+    // Auto-sync when site language is toggled
+    window.addEventListener('agrimist:langchange', function(e) {
+      if (e.detail && e.detail.lang) {
+        syncVoiceLang(e.detail.lang);
+      }
+    });
+
+    if (voiceLangSelect) {
+      voiceLangSelect.addEventListener('change', function() {
+        recognition.lang = voiceLangSelect.value;
+      });
+    }
+
+    function showMicError(html) {
+      if (micAlertText && micAlertBox) {
+        micAlertText.innerHTML = html;
+        micAlertBox.style.display = 'block';
+      }
+    }
+
+    function setRecordingState(active, target) {
+      isRecording = active;
+      if (active) {
+        activeTarget = target;
+        voiceStatusBox.classList.add('active');
+        const langName = voiceLangSelect.options[voiceLangSelect.selectedIndex].text;
+        const targetLabel = target === 'title' ? 'Question Title' : 'Details & Symptoms';
+        voiceStatusText.textContent = `Listening for ${targetLabel} in ${langName}... Speak clearly.`;
+        if (micAlertBox) micAlertBox.style.display = 'none';
+
+        if (target === 'title') {
+          if (btnVoiceTitle) btnVoiceTitle.classList.add('listening');
+          if (micTitleIcon) micTitleIcon.className = 'bi bi-stop-circle-fill text-danger';
+          if (micTitleLabel) {
+            micTitleLabel.textContent = 'Stop';
+            micTitleLabel.classList.add('text-danger');
+          }
+          if (btnVoice) btnVoice.classList.remove('listening');
+          if (micIcon) micIcon.className = 'bi bi-mic-fill';
+          if (micStatusLabel) {
+            micStatusLabel.textContent = 'Speak';
+            micStatusLabel.classList.remove('text-danger');
+          }
+        } else {
+          if (btnVoice) btnVoice.classList.add('listening');
+          if (micIcon) micIcon.className = 'bi bi-stop-fill';
+          if (micStatusLabel) {
+            micStatusLabel.textContent = 'Stop';
+            micStatusLabel.classList.add('text-danger');
+          }
+          if (btnVoiceTitle) btnVoiceTitle.classList.remove('listening');
+          if (micTitleIcon) micTitleIcon.className = 'bi bi-mic-fill';
+          if (micTitleLabel) {
+            micTitleLabel.textContent = 'Speak Title';
+            micTitleLabel.classList.remove('text-danger');
+          }
+        }
+      } else {
+        if (btnVoiceTitle) btnVoiceTitle.classList.remove('listening');
+        if (micTitleIcon) micTitleIcon.className = 'bi bi-mic-fill';
+        if (micTitleLabel) {
+          micTitleLabel.textContent = 'Speak Title';
+          micTitleLabel.classList.remove('text-danger');
+        }
+        if (btnVoice) btnVoice.classList.remove('listening');
+        if (micIcon) micIcon.className = 'bi bi-mic-fill';
+        if (micStatusLabel) {
+          micStatusLabel.textContent = 'Speak';
+          micStatusLabel.classList.remove('text-danger');
+        }
+        voiceStatusBox.classList.remove('active');
+      }
+    }
+
+    function startListening(target) {
+      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        showMicError('<i class="bi bi-shield-exclamation text-warning me-1"></i> Web browsers require a secure connection (HTTPS or http://127.0.0.1:8000) for microphone speech dictation.');
+        return;
+      }
+
+      recognition.lang = voiceLangSelect.value || 'en-IN';
+      finalTranscript = '';
+      activeTarget = target;
+      startingText = (target === 'title' ? titleInput.value : questionInput.value).trim();
+
+      try {
+        recognition.start();
+        setRecordingState(true, target);
+      } catch (err) {
+        console.warn('Speech recognition restart notice:', err);
+        try {
+          recognition.stop();
+          setTimeout(() => {
+            recognition.start();
+            setRecordingState(true, target);
+          }, 200);
+        } catch(e) {}
+      }
+    }
+
+    function stopListening() {
+      if (isRecording) {
+        try {
+          recognition.stop();
+        } catch(e) {}
+        setRecordingState(false);
+      }
+    }
+
+    if (btnVoiceTitle) {
+      btnVoiceTitle.addEventListener('click', function() {
+        if (!isRecording) {
+          startListening('title');
+        } else if (activeTarget === 'title') {
+          stopListening();
+        } else {
+          stopListening();
+          setTimeout(() => startListening('title'), 200);
+        }
+      });
+    }
+
+    if (btnVoice) {
+      btnVoice.addEventListener('click', function() {
+        if (!isRecording) {
+          startListening('details');
+        } else if (activeTarget === 'details') {
+          stopListening();
+        } else {
+          stopListening();
+          setTimeout(() => startListening('details'), 200);
+        }
+      });
+    }
+
+    if (btnStopVoice) {
+      btnStopVoice.addEventListener('click', function() {
+        stopListening();
+      });
+    }
+
+    // Capture speech results and update active target
+    recognition.onresult = function(event) {
+      let interimTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        const item = event.results[i];
+        if (item.isFinal) {
+          finalTranscript += item[0].transcript + ' ';
+        } else {
+          interimTranscript += item[0].transcript;
+        }
+      }
+
+      const combined = (startingText ? startingText + ' ' : '') + finalTranscript + interimTranscript;
+      const cleanText = combined.trim();
+
+      if (activeTarget === 'title') {
+        titleInput.value = cleanText;
+        userManuallyTypedTitle = true;
+
+        // Smart Crop Detection from Speech (Hindi, Gujarati, English keywords)
+        const lower = cleanText.toLowerCase();
+        if (lower.includes('cotton') || lower.includes('कपास') || lower.includes('કપાસ')) {
+          const cotton = document.querySelector('input[name="crop_name"][value*="Cotton"]');
+          if (cotton) { cotton.checked = true; cotton.dispatchEvent(new Event('change')); }
+        } else if (lower.includes('wheat') || lower.includes('गेहूं') || lower.includes('ઘઉં')) {
+          const wheat = document.querySelector('input[name="crop_name"][value*="Wheat"]');
+          if (wheat) { wheat.checked = true; wheat.dispatchEvent(new Event('change')); }
+        } else if (lower.includes('tomato') || lower.includes('टमाटर') || lower.includes('ટામેટા')) {
+          const tom = document.querySelector('input[name="crop_name"][value*="Tomato"]');
+          if (tom) { tom.checked = true; tom.dispatchEvent(new Event('change')); }
+        } else if (lower.includes('rice') || lower.includes('धान') || lower.includes('ડાંગર') || lower.includes('ચોખા')) {
+          const rice = document.querySelector('input[name="crop_name"][value*="Rice"]');
+          if (rice) { rice.checked = true; rice.dispatchEvent(new Event('change')); }
+        }
+      } else {
+        questionInput.value = cleanText;
+
+        // If user hasn't manually entered a title, auto-sync title from spoken words
+        if (!userManuallyTypedTitle && cleanText) {
+          const firstSentence = cleanText.split(/[.?!\n]/)[0];
+          titleInput.value = firstSentence.slice(0, 120);
+        }
+      }
+    };
+
+    recognition.onerror = function(event) {
+      console.warn('Speech recognition error:', event.error);
+      setRecordingState(false);
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        showMicError('<i class="bi bi-mic-mute-fill text-danger me-1"></i> <strong>Microphone blocked:</strong> Please click the camera/microphone icon in your browser URL address bar and click "Always Allow", then click Speak again.');
+      } else if (event.error === 'no-speech') {
+        showMicError('<i class="bi bi-info-circle me-1"></i> No voice detected. Please speak closer to your microphone.');
+      } else if (event.error === 'network') {
+        showMicError('<i class="bi bi-wifi-off me-1"></i> Speech recognition network error. Please check your internet connection.');
+      }
+    };
+
+    recognition.onend = function() {
+      setRecordingState(false);
+    };
+
+  } else {
+    // If browser doesn't support Web Speech API
+    const showNoSupport = () => {
+      if (micAlertBox && micAlertText) {
+        micAlertText.innerHTML = '<i class="bi bi-info-circle me-1"></i> Voice dictation is supported in modern Google Chrome, Microsoft Edge, and Safari browsers on PC/Android.';
+        micAlertBox.style.display = 'block';
+      }
+    };
+    if (btnVoiceTitle) btnVoiceTitle.addEventListener('click', showNoSupport);
+    if (btnVoice) btnVoice.addEventListener('click', showNoSupport);
+  }
+
+  // 8. Submit button validation & loading state
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      const titleVal = titleInput.value.trim();
+      const questionVal = questionInput.value.trim();
+
+      if (!titleVal && !questionVal) {
+        e.preventDefault();
+        titleInput.focus();
+        titleInput.classList.add('is-invalid');
+        return false;
+      }
+
+      // If question was typed but title was left blank, populate title before submit
+      if (!titleVal && questionVal) {
+        titleInput.value = questionVal.split(/[.?!\n]/)[0].slice(0, 120);
+      }
+
+      const submitBtn = document.getElementById('btnSubmitQuery');
+      if (form.checkValidity() && submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Submitting Your Question...';
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AgriMist - AI Agronomist Chatbot{% endblock %}</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- PWA & Mobile Web App Meta -->
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <meta name="theme-color" content="#1B4332">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AgriMist">
+  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+
+  <!-- AgriMist Stylesheets -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  {% block accessibility_bar %}
+  <div class="accessibility-bar">
+    <div class="d-flex align-items-center gap-2 gap-sm-3 flex-wrap">
+      <!-- Multilingual Selector -->
+      <div class="dropdown">
+        <button class="lang-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-globe2 text-success"></i>
+          <span id="currentLangLabel">English</span>
+        </button>
+        <ul class="dropdown-menu lang-menu-dropdown shadow-lg">
+          <li><h6 class="dropdown-header text-uppercase small" style="font-size: 0.7rem;">Select Language / भाषा</h6></li>
+          <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en"><span>English</span> <small class="text-muted">EN</small></a></li>
+          <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi"><span>हिंदी (Hindi)</span> <small class="text-success">HI</small></a></li>
+          <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr"><span>मराठी (Marathi)</span> <small class="text-success">MR</small></a></li>
+          <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa"><span>ਪੰਜਾਬੀ (Punjabi)</span> <small class="text-muted">PA</small></a></li>
+          <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu"><span>ગુજરાતી (Gujarati)</span> <small class="text-muted">GU</small></a></li>
+          <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te"><span>తెలుగు (Telugu)</span> <small class="text-muted">TE</small></a></li>
+        </ul>
+      </div>
+
+      <!-- Font Size Scaler for Elderly / All Ages -->
+      <div class="d-flex align-items-center gap-1">
+        <span class="small text-white-50 d-none d-md-inline" style="font-size: 0.74rem;">Text Size:</span>
+        <div class="font-size-btn-group">
+          <button type="button" class="font-size-btn active" data-set-font-size="normal" title="Default Text Size">A</button>
+          <button type="button" class="font-size-btn" data-set-font-size="large" title="Larger Text for Seniors">A+</button>
+          <button type="button" class="font-size-btn" data-set-font-size="xlarge" title="Extra Large Text">A++</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portal Shortcuts & PWA Install Action -->
+    <div class="d-flex align-items-center gap-1 gap-sm-2 flex-wrap ms-auto">
+      <!-- PWA Install Button (Always visible on all pages) -->
+      <button type="button" class="btn btn-sm btn-outline-warning text-white rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 shadow-sm" id="btnPwaInstall" data-pwa-install title="Download / Install AgriMist App">
+        <i class="bi bi-download text-warning"></i>
+        <span class="small fw-semibold" data-i18n="installApp">Install App</span>
+      </button>
+
+      <!-- Demonstration Video Shortcut -->
+      <a href="{% url 'demo_video' %}" class="btn btn-sm btn-outline-light text-white rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 shadow-sm text-decoration-none" title="Watch Full Platform Demonstration Video" target="_blank">
+        <i class="bi bi-play-circle-fill text-warning"></i>
+        <span class="small fw-semibold">Demo Video</span>
+      </a>
+
+      {% block portal_links %}{% endblock %}
+    </div>
+  </div>
+  {% endblock %}
+
+  {% block content %}
+  {% endblock %}
+
+  <!-- Progressive Web App Install Guide Modal -->
+  <div class="modal fade" id="pwaInstallModal" tabindex="-1" aria-labelledby="pwaInstallModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 24px; overflow: hidden;">
+        <div class="modal-header border-0 text-white p-4" style="background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-white p-2 rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+              <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist Logo" width="36" height="36">
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold mb-0 text-white" id="pwaInstallModalLabel" data-i18n="install_app_title">Install AgriMist App</h5>
+              <p class="small text-white-50 mb-0">Smart Farming & AI Diagnostics on your device</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 bg-white">
+          <div class="text-center mb-4">
+            <p class="text-muted small" data-i18n="install_app_desc">
+              Get instant 1-tap access on your home screen or desktop. Works offline in fields with weak internet!
+            </p>
+            <button type="button" class="btn btn-agri-primary px-4 py-2.5 rounded-pill shadow fw-bold w-100" id="btnModalTriggerNativePrompt">
+              <i class="bi bi-download me-2"></i> <span data-i18n="install_app_btn">Download / Install Now</span>
+            </button>
+          </div>
+
+          <!-- Platform-specific Instructions Tabs / List -->
+          <h6 class="fw-bold small text-uppercase text-muted mb-3" style="letter-spacing: 0.5px;">How to Install on Your Device:</h6>
+          <div class="list-group list-group-flush border rounded-3 overflow-hidden">
+            <div class="list-group-item p-3 d-flex gap-3 align-items-start">
+              <div class="bg-light-sage text-success p-2 rounded-3 fs-5"><i class="bi bi-laptop"></i></div>
+              <div>
+                <strong class="d-block small text-dark">Chrome / Edge / Brave (Computer)</strong>
+                <span class="small text-muted">Click the <strong>Install</strong> icon (<i class="bi bi-laptop text-success"></i>) in your browser address bar (top-right), or open Menu (⋮) &rarr; <em>Install AgriMist</em>.</span>
+              </div>
+            </div>
+            <div class="list-group-item p-3 d-flex gap-3 align-items-start">
+              <div class="bg-light-sage text-success p-2 rounded-3 fs-5"><i class="bi bi-android2"></i></div>
+              <div>
+                <strong class="d-block small text-dark">Android Phone (Google Chrome)</strong>
+                <span class="small text-muted">Tap the <strong>three dots (⋮)</strong> at top-right &rarr; Tap <strong>'Add to Home screen'</strong> or <strong>'Install app'</strong>.</span>
+              </div>
+            </div>
+            <div class="list-group-item p-3 d-flex gap-3 align-items-start">
+              <div class="bg-light-sage text-success p-2 rounded-3 fs-5"><i class="bi bi-apple"></i></div>
+              <div>
+                <strong class="d-block small text-dark">iPhone / iPad (Safari)</strong>
+                <span class="small text-muted">Tap the <strong>Share button</strong> (<i class="bi bi-box-arrow-up text-primary"></i>) at the bottom &rarr; Scroll and tap <strong>'Add to Home Screen'</strong>.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Badges -->
+          <div class="d-flex justify-content-around text-center mt-3 pt-2 text-muted small">
+            <div><i class="bi bi-lightning-charge text-warning d-block fs-5"></i> 1-Tap Launch</div>
+            <div><i class="bi bi-wifi-off text-success d-block fs-5"></i> Works Offline</div>
+            <div><i class="bi bi-shield-check text-primary d-block fs-5"></i> Safe & Free</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light p-3">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4 btn-sm w-100" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- AgriMist i18n & Accessibility Engine -->
+  <script src="{% static 'js/i18n.js' %}?v=3.0.0"></script>
+  <!-- AgriMist PWA Controller -->
+  <script src="{% static 'js/pwa.js' %}?v=3.0.0"></script>
+  <!-- AgriMist Custom JS -->
+  <script src="{% static 'js/main.js' %}?v=3.0.0"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

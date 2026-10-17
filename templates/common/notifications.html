@@ -1,0 +1,142 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Notifications - AgriMist{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    {% if role == 'agronomist' or current_role == 'agronomist' %}
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'agronomist_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_new_queries' %}" class="sidebar-link"><i class="bi bi-bell-fill"></i><span>New Questions</span><span class="menu-badge badge-yellow">4</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link"><i class="bi bi-clipboard-check-fill"></i><span>My Assigned</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link"><i class="bi bi-hourglass-split"></i><span>Awaiting Information</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link"><i class="bi bi-robot" style="color: #A78BFA !important;"></i><span>AI Assistance</span><span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Resolved Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=agronomist" class="sidebar-link"><i class="bi bi-person-fill"></i><span>Profile</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'support' %}?role=agronomist" class="sidebar-link"><i class="bi bi-question-circle-fill"></i><span>Support</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>
+    </ul>
+    {% elif role == 'admin' or current_role == 'admin' %}
+    <div class="sidebar-header">
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(233, 196, 106, 0.2); color: #FDE047;">Platform Admin</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'admin_dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_verify_agronomists' %}" class="sidebar-link"><i class="bi bi-patch-check-fill"></i><span>Verify Agronomists</span><span class="menu-badge badge-yellow">3</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_knowledge_base' %}" class="sidebar-link"><i class="bi bi-journal-bookmark-fill"></i><span>Knowledge Base</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=admin" class="sidebar-link"><i class="bi bi-person-fill"></i><span>Profile</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>
+    </ul>
+    {% else %}
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'farmer_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'submit_query' %}" class="sidebar-link"><i class="bi bi-chat-dots-fill"></i><span>Ask a Question</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'my_queries' %}" class="sidebar-link"><i class="bi bi-journal-text"></i><span>My Queries</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'my_farm' %}" class="sidebar-link"><i class="bi bi-flower2"></i><span>My Farm</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'crop_guide' %}" class="sidebar-link"><i class="bi bi-book-fill"></i><span>Crop Guide</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=farmer" class="sidebar-link"><i class="bi bi-person-fill"></i><span>Profile</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'support' %}?role=farmer" class="sidebar-link"><i class="bi bi-question-circle-fill"></i><span>Help & Support</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="sidebar-footer-brand">
+    {% if role == 'agronomist' or current_role == 'agronomist' %}
+      <div class="leaf-branch-art text-center mb-2"><i class="bi bi-patch-check-fill text-success fs-3"></i></div>
+      <div class="sidebar-slogan text-center small text-white-50">Dr. Sunita Deshmukh<br><span class="badge bg-success bg-opacity-25 text-white">Verified Specialist</span></div>
+    {% elif role == 'admin' or current_role == 'admin' %}
+      <div class="leaf-branch-art text-center mb-2"><i class="bi bi-shield-check text-warning fs-3"></i></div>
+      <div class="sidebar-slogan text-center small text-white-50">AgriMist National Node<br><span class="badge bg-warning bg-opacity-25 text-white">Full Security Access</span></div>
+    {% else %}
+      <div class="leaf-branch-art text-center mb-2"><i class="bi bi-tree text-success opacity-50 fs-2"></i></div>
+      <div class="sidebar-slogan text-center small text-white-50">Better crops,<br>brighter tomorrows.</div>
+    {% endif %}
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">AgriMist &nbsp;/&nbsp; <strong>Notifications</strong></div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <a href="{% url dashboard_url|default:'farmer_dashboard' %}" class="btn btn-sm btn-agri-primary rounded-pill px-3 py-1.5 shadow-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to {{ dashboard_name|default:'Dashboard' }}
+    </a>
+    <form method="POST" action="{% url 'notifications' %}?role={{ role }}" class="d-inline m-0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="mark_all_read">
+      <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">
+        <i class="bi bi-check2-all me-1"></i> Mark All as Read
+      </button>
+    </form>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">Notification Alerts & Advisories</h1>
+      <p class="text-muted small mb-0">Stay informed about specialist diagnosis updates, weather cautions, and pest alerts.</p>
+    </div>
+  </div>
+
+  <div class="agri-card mb-4">
+    <div class="list-group list-group-flush rounded-4 overflow-hidden">
+      {% for n in notifications %}
+      <a href="{{ n.link }}" class="list-group-item list-group-item-action p-3 d-flex align-items-start gap-3 {% if not n.read %}bg-light-sage bg-opacity-25{% endif %}">
+        <div class="fs-4 flex-shrink-0">
+          <i class="bi {{ n.icon }}"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h4 class="h6 fw-bold text-dark mb-0">{{ n.title }}</h4>
+            <span class="small text-muted">{{ n.time }}</span>
+          </div>
+          <p class="small text-muted mb-0">{{ n.body }}</p>
+        </div>
+        {% if not n.read %}
+        <span class="badge-dot mt-2" title="Unread"></span>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

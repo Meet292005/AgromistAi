@@ -1,0 +1,154 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Knowledge Base Management - AgriMist Admin{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(233, 196, 106, 0.2); color: #FDE047;">Platform Admin</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'admin_dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i><span data-i18n="nav_dashboard">Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_verify_agronomists' %}" class="sidebar-link"><i class="bi bi-patch-check-fill"></i><span data-i18n="admin_stat_pending_verif">Verify Agronomists</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_knowledge_base' %}" class="sidebar-link active"><i class="bi bi-journal-bookmark-fill"></i><span data-i18n="admin_kb_title">Knowledge Base</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=admin" class="sidebar-link"><i class="bi bi-person-fill"></i><span data-i18n="nav_profile">Profile</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span data-i18n="nav_logout">Logout</span></a>
+      </li>
+    </ul>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-muted">Admin</a> &nbsp;/&nbsp; <strong class="text-dark">Knowledge Base Management</strong>
+    </div>
+  </div>
+  <div class="navbar-right">
+    <button type="button" class="btn btn-sm btn-agri-primary" data-bs-toggle="modal" data-bs-target="#newArticleModal">
+      <i class="bi bi-plus-circle me-1"></i> Add Scientific SOP
+    </button>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">Crop Knowledge Base & Diagnostic SOPs</h1>
+      <p class="text-muted small mb-0">Manage certified agronomic reference guides powering AI diagnostic suggestions and specialist recommendations.</p>
+    </div>
+  </div>
+
+  <div class="agri-card mb-4">
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th>Article ID & Title</th>
+            <th>Crop</th>
+            <th>Category</th>
+            <th>Readership</th>
+            <th>Farmer Rating</th>
+            <th>Last Updated</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in articles %}
+          <tr>
+            <td>
+              <strong class="text-dark d-block">{{ a.title }}</strong>
+              <small class="text-muted">Doc #{{ a.id }} &bull; Verified ICAR Protocol</small>
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ a.crop }}</span></td>
+            <td><span class="small text-muted">{{ a.category }}</span></td>
+            <td><span class="small text-dark fw-semibold"><i class="bi bi-eye text-muted me-1"></i> {{ a.reads }}</span></td>
+            <td><span class="small text-warning fw-bold"><i class="bi bi-star-fill me-1"></i> {{ a.rating }} / 5.0</span></td>
+            <td><span class="small text-muted">{{ a.updated }}</span></td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-outline-success py-1 px-2.5" onclick="alert('Viewing SOP: {{ a.title }}');">
+                <i class="bi bi-pencil me-1"></i> Edit SOP
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: Add New Scientific SOP -->
+<div class="modal fade" id="newArticleModal" tabindex="-1" aria-labelledby="newArticleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="newArticleModalLabel" style="color: var(--color-forest-green);">
+          <i class="bi bi-journal-plus me-1 text-success"></i> Add Scientific Crop Advisory SOP
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{% url 'admin_knowledge_base' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label-custom">Protocol Title</label>
+            <input type="text" name="title" class="form-control form-control-custom" placeholder="e.g. Stem Rot Management in Groundnut" required>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label-custom">Crop Name</label>
+              <select name="crop" class="form-select form-control-custom" required>
+                <option value="Tomato">Tomato</option>
+                <option value="Cotton">Cotton</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Rice">Rice</option>
+                <option value="Sugarcane">Sugarcane</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">Category</label>
+              <select name="category" class="form-select form-control-custom" required>
+                <option value="Disease Management">Disease Management</option>
+                <option value="Pest Control">Pest Control</option>
+                <option value="Nutrient Deficiency">Nutrient Deficiency</option>
+                <option value="Irrigation & Soil">Irrigation & Soil</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-custom">Symptom Description & Pathogen</label>
+            <textarea name="summary" class="form-control form-control-custom" rows="2" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-custom">Recommended Chemical / Bio-control Dosage</label>
+            <textarea name="solution" class="form-control form-control-custom" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-agri-primary px-4">Publish to Knowledge Base</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

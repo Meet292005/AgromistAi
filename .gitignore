@@ -1,0 +1,68 @@
+# ==============================================================================
+# AgriMist .gitignore - Standard Python / Django / Web Application
+# ==============================================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environment & virtualenvs
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Static collection for production
+staticfiles/
+
+# User uploads & media
+media/*
+!media/.gitkeep
+
+# Agent & AI tool cache
+.agents/
+.planning/
+skills-lock.json
+
+# Local databases & SQLite locks
+*.sqlite3-journal
+
+# Video files & media captures (stored locally, excluded from git repository)
+*.mp4
+*.webm
+*.avi
+*.mov
+recordings/raw_video/
+recordings/raw_video_flow/
+test_video/
+*.tmp
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE & Editor configurations
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

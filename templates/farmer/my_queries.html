@@ -1,0 +1,303 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Questions - AgriMist | AI Agronomist Chatbot{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'farmer_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'submit_query' %}" class="sidebar-link">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span data-i18n="nav_ask">Ask a Question</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_queries' %}" class="sidebar-link active">
+          <i class="bi bi-journal-text"></i>
+          <span data-i18n="nav_queries">My Queries</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_farm' %}" class="sidebar-link">
+          <i class="bi bi-flower2"></i>
+          <span data-i18n="nav_farm">My Farm</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'crop_guide' %}" class="sidebar-link">
+          <i class="bi bi-book-fill"></i>
+          <span data-i18n="nav_crop_guide">Crop Guide</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Help & Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-tree text-success opacity-50 fs-2"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50" data-i18n="sidebar_slogan">
+      Better crops,<br>brighter tomorrows.
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_farmer_portal">Farmer</a> &nbsp;/&nbsp; <strong class="text-dark" data-i18n="nav_queries">My Questions</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Change Language">
+        <i class="bi bi-globe2"></i>
+        <span id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-primary">
+      <i class="bi bi-plus-circle me-1"></i> <span data-i18n="btn_submit_query">Ask a Question</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <!-- Header & Search/Filter Toolbar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);" data-i18n="my_queries_title">My Questions & History</h1>
+      <p class="text-muted small mb-0" data-i18n="my_queries_sub">Track all your questions, agronomist reviews, and treatment progress.</p>
+    </div>
+    
+    <!-- Filter Pills -->
+    <div class="filter-pills-bar d-flex gap-1 flex-wrap">
+      <a href="{% url 'my_queries' %}?status=all" class="filter-pill-btn {% if current_status == 'all' or not current_status %}active{% endif %}" data-i18n="filter_all">
+        All
+      </a>
+      {% if queries_awaiting_reply_count %}
+      <a href="{% url 'my_queries' %}?status=awaiting_farmer" class="filter-pill-btn text-warning-emphasis fw-bold {% if current_status == 'awaiting_farmer' %}active{% endif %}">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> Action Needed <span class="badge bg-warning text-dark ms-1">{{ queries_awaiting_reply_count }}</span>
+      </a>
+      {% endif %}
+      <a href="{% url 'my_queries' %}?status=review" class="filter-pill-btn {% if current_status == 'review' or current_status == 'Under Review' %}active{% endif %}" data-i18n="status_review">
+        Under Review
+      </a>
+      <a href="{% url 'my_queries' %}?status=answered" class="filter-pill-btn {% if current_status == 'answered' or current_status == 'Answered' %}active{% endif %}" data-i18n="status_answered">
+        Answered
+      </a>
+      <a href="{% url 'my_queries' %}?status=resolved" class="filter-pill-btn {% if current_status == 'resolved' or current_status == 'Resolved' %}active{% endif %}" data-i18n="status_resolved">
+        Resolved
+      </a>
+    </div>
+  </div>
+
+  {% if queries_awaiting_reply_count %}
+  <!-- Top Priority Alert: Questions Awaiting Farmer Clarification -->
+  <div class="alert alert-warning border-2 border-warning rounded-4 p-3.5 mb-4 shadow-sm bg-warning bg-opacity-15 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="bg-warning text-dark rounded-circle p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+        <i class="bi bi-question-diamond-fill fs-3"></i>
+      </div>
+      <div>
+        <div class="badge bg-warning text-dark fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Action Required from You</div>
+        <h5 class="fw-bold text-dark mb-0">Specialist requested additional details on {{ queries_awaiting_reply_count }} question{{ queries_awaiting_reply_count|pluralize }}</h5>
+        <span class="small text-muted">Review the questions highlighted below and submit your details or photos so the agronomist can complete your prescription.</span>
+      </div>
+    </div>
+    {% if queries_awaiting_reply %}
+    <a href="{% url 'query_detail' pk=queries_awaiting_reply.0.pk %}#clarificationNoticeBox" class="btn btn-warning text-dark fw-bold rounded-pill px-4 shadow-xs">
+      <i class="bi bi-reply-fill me-1"></i> Reply to Doctor Now
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Queries Table & Mobile Cards -->
+  <div class="agri-card mb-4" id="allQueriesCard">
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th data-i18n="table_title">Query & Specialist Notes</th>
+            <th data-i18n="table_crop">Crop</th>
+            <th data-i18n="table_date">Submitted</th>
+            <th data-i18n="table_agronomist">Assigned Agronomist</th>
+            <th data-i18n="table_status">Status</th>
+            <th class="text-end" data-i18n="table_action">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in queries %}
+          <tr {% if q.raw_status == 'awaiting_farmer' or q.info_requested and not q.has_farmer_replied and not q.expert_response %}style="background-color: rgba(245, 158, 11, 0.04);"{% endif %}>
+            <td>
+              <div class="d-flex align-items-start gap-3">
+                <div class="question-crop-thumb mt-1" style="width: 44px; height: 44px;">
+                  {% if q.crop_slug == 'tomato' %}
+                  <img src="{% static 'images/crop-tomato.svg' %}" alt="Tomato">
+                  {% elif q.crop_slug == 'cotton' %}
+                  <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton">
+                  {% elif q.crop_slug == 'wheat' %}
+                  <img src="{% static 'images/crop-wheat.svg' %}" alt="Wheat">
+                  {% elif q.crop_slug == 'rice' %}
+                  <img src="{% static 'images/crop-rice.svg' %}" alt="Rice">
+                  {% else %}
+                  <div class="d-flex align-items-center justify-content-center w-100 h-100 bg-success-subtle text-success rounded-circle">
+                    <i class="bi bi-flower1 fs-5"></i>
+                  </div>
+                  {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                  <a href="{% url 'query_detail' pk=q.pk %}" class="text-decoration-none">
+                    <strong class="text-dark d-block mb-0.5" data-qtitle="{% if 'tomato' in q.title|lower %}q_title_tomato{% elif 'cotton' in q.title|lower %}q_title_cotton{% elif 'wheat' in q.title|lower %}q_title_wheat{% elif 'rice' in q.title|lower or 'paddy' in q.title|lower %}q_title_rice{% endif %}">{{ q.title }}</strong>
+                  </a>
+                  <small class="text-muted">#{{ q.id }} &bull; <span data-stage="{{ q.stage }}">{{ q.stage|default:"General Query" }}</span></small>
+
+                  <!-- IN-ROW REFLECTION: If Specialist Asked a Question -->
+                  {% if q.raw_status == 'awaiting_farmer' or q.info_requested and not q.has_farmer_replied and not q.expert_response %}
+                  <div class="mt-2 p-2.5 rounded-3 border border-warning bg-warning bg-opacity-10" style="max-width: 460px;">
+                    <div class="d-flex align-items-center gap-1.5 text-warning-emphasis fw-bold small mb-1" style="font-size: 0.8rem;">
+                      <i class="bi bi-question-circle-fill text-warning"></i>
+                      <span>{{ q.agronomist }} asks:</span>
+                    </div>
+                    <p class="mb-2 text-dark small fst-italic" style="line-height: 1.35; font-size: 0.82rem;">"{{ q.info_requested|default:q.requested }}"</p>
+                    <a href="{% url 'query_detail' pk=q.pk %}#clarificationNoticeBox" class="btn btn-warning btn-sm text-dark fw-bold rounded-pill px-3 py-1 shadow-xs" style="font-size: 0.76rem;">
+                      <i class="bi bi-reply-fill me-1"></i> Answer Question Now
+                    </a>
+                  </div>
+                  {% elif q.has_farmer_replied and q.raw_status == 'awaiting_agronomist' and not q.expert_response %}
+                  <div class="mt-1.5 p-2 rounded-2 bg-info bg-opacity-10 border border-info-subtle small text-dark" style="max-width: 460px; font-size: 0.8rem;">
+                    <i class="bi bi-check2-circle text-info me-1"></i>
+                    <strong>Your reply sent:</strong> <em>"{{ q.farmer_reply_info|default:'Photo and observations submitted'|truncatechars:65 }}"</em> &bull; <span class="text-muted">Specialist is reviewing</span>
+                  </div>
+                  {% elif q.expert_response %}
+                  <div class="mt-1.5 p-2 rounded-2 bg-success bg-opacity-10 border border-success-subtle small text-success" style="max-width: 460px; font-size: 0.8rem;">
+                    <i class="bi bi-patch-check-fill text-success me-1"></i>
+                    <strong>Doctor's verified answer ready</strong> &bull; <a href="{% url 'query_detail' pk=q.pk %}" class="fw-bold text-success text-decoration-underline">View Answer</a>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border" data-crop="{{ q.crop }}">{{ q.crop }}</span>
+            </td>
+            <td>
+              <span class="small text-muted">{{ q.date }}</span>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="user-avatar-circle" style="width: 26px; height: 26px; font-size: 0.7rem;">{{ q.agronomist|slice:":2" }}</div>
+                <span class="small fw-semibold">{{ q.agronomist }}</span>
+              </div>
+            </td>
+            <td>
+              {% if q.raw_status == 'awaiting_farmer' or q.status_slug == 'awaiting_farmer' %}
+              <span class="badge bg-warning text-dark border border-warning px-2.5 py-1.5 rounded-pill shadow-xs">
+                <i class="bi bi-exclamation-circle-fill me-1"></i> Action Needed
+              </span>
+              {% elif q.raw_status == 'awaiting_agronomist' or q.status_slug == 'awaiting_agronomist' %}
+              <span class="badge bg-info text-dark border border-info px-2.5 py-1.5 rounded-pill shadow-xs">
+                <i class="bi bi-clock-history me-1"></i> Reply Sent &bull; In Review
+              </span>
+              {% elif q.status == 'Under Review' or q.status_slug == 'review' or q.raw_status == 'under_review' %}
+              <span class="status-pill status-pill-review" data-status="{{ q.status }}">
+                <span class="pill-dot"></span> <span data-i18n="status_review">Under Review</span>
+              </span>
+              {% elif q.status == 'Answered' or q.raw_status == 'answered' %}
+              <span class="status-pill status-pill-answered" data-status="{{ q.status }}">
+                <i class="bi bi-check2"></i> <span data-i18n="status_answered">Answered</span>
+              </span>
+              {% else %}
+              <span class="status-pill status-pill-resolved" data-status="{{ q.status }}">
+                <i class="bi bi-check2-all"></i> <span data-i18n="status_resolved">Resolved</span>
+              </span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if q.raw_status == 'awaiting_farmer' or q.info_requested and not q.has_farmer_replied and not q.expert_response %}
+              <a href="{% url 'query_detail' pk=q.pk %}#clarificationNoticeBox" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 shadow-xs">
+                <i class="bi bi-reply-fill me-1"></i> Answer
+              </a>
+              {% elif q.expert_response %}
+              <a href="{% url 'query_detail' pk=q.pk %}" class="btn btn-sm btn-success fw-bold rounded-pill px-3 shadow-xs">
+                <i class="bi bi-eye me-1"></i> View Answer
+              </a>
+              {% else %}
+              <a href="{% url 'query_detail' pk=q.pk %}" class="btn btn-view-question" data-i18n="btn_view_details">
+                View Details
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5">
+              <div class="empty-state-box">
+                <i class="bi bi-chat-square-dots text-muted fs-1 mb-2"></i>
+                <h4 class="fw-bold text-dark">No Questions Found</h4>
+                <p class="text-muted small">You haven't asked any questions matching this filter.</p>
+                <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-primary">Ask a Question</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

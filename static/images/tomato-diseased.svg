@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bgLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B4332"/>
+      <stop offset="100%" stop-color="#0F241C"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#84CC16"/>
+      <stop offset="50%" stop-color="#EAB308"/>
+      <stop offset="100%" stop-color="#65A30D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgLeaf)"/>
+
+  <!-- Tomato Branch Structure -->
+  <g transform="translate(400, 220)">
+    <!-- Main stem -->
+    <path d="M-300 180 Q-100 80 0 -20 Q120 -120 300 -180" stroke="#4D7C0F" stroke-width="14" fill="none" stroke-linecap="round"/>
+
+    <!-- Large diseased leaf 1 (center-left) with chlorosis and necrotic spots -->
+    <g transform="translate(-80, -20) rotate(-25)">
+      <path d="M0 0 C-120 -80 -180 40 -80 120 C-40 80 0 20 0 0 Z" fill="url(#leafGrad)"/>
+      <path d="M0 0 Q-80 40 -120 80" stroke="#3F6212" stroke-width="3" fill="none"/>
+      <!-- Concentric brown Early Blight spots (Target Spots) -->
+      <circle cx="-70" cy="40" r="18" fill="#78350F" opacity="0.85"/>
+      <circle cx="-70" cy="40" r="12" fill="#451A03"/>
+      <circle cx="-70" cy="40" r="6" fill="#78350F"/>
+      
+      <circle cx="-110" cy="65" r="14" fill="#78350F" opacity="0.8"/>
+      <circle cx="-110" cy="65" r="8" fill="#451A03"/>
+
+      <circle cx="-40" cy="60" r="10" fill="#991B1B" opacity="0.75"/>
+    </g>
+
+    <!-- Large diseased leaf 2 (center-right) -->
+    <g transform="translate(60, -70) rotate(20)">
+      <path d="M0 0 C120 -70 190 50 90 130 C40 80 0 20 0 0 Z" fill="url(#leafGrad)"/>
+      <path d="M0 0 Q80 40 130 90" stroke="#3F6212" stroke-width="3" fill="none"/>
+      <!-- Blight spots -->
+      <circle cx="80" cy="50" r="22" fill="#78350F" opacity="0.9"/>
+      <circle cx="80" cy="50" r="15" fill="#451A03"/>
+      <circle cx="80" cy="50" r="8" fill="#78350F"/>
+
+      <circle cx="120" cy="80" r="12" fill="#78350F" opacity="0.8"/>
+      <circle cx="40" cy="70" r="14" fill="#991B1B" opacity="0.75"/>
+    </g>
+
+    <!-- Hanging Tomato fruit on right -->
+    <g transform="translate(180, 40)">
+      <circle cx="0" cy="0" r="55" fill="#DC2626"/>
+      <circle cx="-15" cy="-15" r="18" fill="#EF4444" opacity="0.6"/>
+      <path d="M-5 -55 L-12 -42 L0 -48 L12 -42 L5 -55 Z" fill="#15803D"/>
+    </g>
+  </g>
+
+  <!-- Tag overlay -->
+  <g transform="translate(40, 40)">
+    <rect x="0" y="0" width="220" height="38" rx="8" fill="rgba(27, 67, 50, 0.85)"/>
+    <text x="16" y="24" font-family="sans-serif" font-size="14" font-weight="600" fill="#D8F3DC">📷 High-Res Field Sample</text>
+  </g>
+</svg>

@@ -1,0 +1,701 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Case Review #{{ query.query_id }} - AgriMist Expert Desk{% endblock %}
+
+{% block extra_css %}
+<style>
+  .review-workspace-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+  .farmer-quote-box {
+    background: #f8faf9;
+    border-left: 4px solid var(--color-forest-green, #2D6A4F);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .chat-bubble-farmer {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px 12px 12px 2px;
+    padding: 12px 14px;
+    margin-right: 2rem;
+  }
+  .chat-bubble-doctor {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px 12px 2px 12px;
+    padding: 12px 14px;
+    margin-left: 2rem;
+  }
+  .ai-recommendation-card {
+    background: #faf5ff;
+    border: 1.5px solid #d8b4fe;
+    border-radius: 12px;
+    transition: all 0.25s ease-in-out;
+  }
+  .pill-chip {
+    cursor: pointer;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    transition: all 0.15s ease;
+  }
+  .pill-chip:hover {
+    background-color: #2D6A4F !important;
+    color: #ffffff !important;
+  }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'agronomist_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_new_queries' %}" class="sidebar-link"><i class="bi bi-bell-fill"></i><span>New Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link active"><i class="bi bi-clipboard-check-fill"></i><span>My Assigned</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link"><i class="bi bi-hourglass-split"></i><span>Awaiting Information</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link"><i class="bi bi-robot" style="color: #A78BFA !important;"></i><span>AI Assistance</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Resolved Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=agronomist" class="sidebar-link"><i class="bi bi-person-fill"></i><span>Profile</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+      </li>
+    </ul>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'agronomist_assigned_queries' %}" class="text-decoration-none text-muted">My Assigned</a> &nbsp;/&nbsp; <strong class="text-dark">Case #{{ query.query_id }}</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2 flex-wrap">
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span class="current-lang-name" id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'agronomist_assigned_queries' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> <span>Back to Assigned Cases</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <!-- Alert: Case in Open Pool (Needs Acceptance) -->
+  {% if query.status == 'pending' or query.status_slug == 'pending' or query.raw_status == 'pending' or raw_query.status == 'pending' or not query.assigned_agronomist %}
+  <div class="alert alert-warning border border-warning rounded-4 p-3 mb-4 shadow-sm bg-warning-subtle d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-warning text-dark"><i class="bi bi-inbox-fill me-1"></i> Open Desk Pool</span>
+      <span class="small fw-semibold text-dark">This farmer question is awaiting specialist acceptance.</span>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="POST" action="{% url 'query_review' pk=query.pk %}" class="d-inline m-0">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="accept">
+        <button type="submit" class="btn btn-success btn-sm fw-bold px-3 py-1.5 rounded-pill shadow-xs">
+          <i class="bi bi-check-circle-fill me-1"></i> Accept & Open Case
+        </button>
+      </form>
+      <form method="POST" action="{% url 'query_review' pk=query.pk %}" class="d-inline m-0" onsubmit="return confirm('Decline this case?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="decline">
+        <button type="submit" class="btn btn-outline-danger btn-sm px-3 py-1.5 rounded-pill">
+          Decline
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Alert: Case Awaiting Farmer Info -->
+  {% if query.status == 'awaiting_farmer' or query.status_slug == 'awaiting_farmer' or query.raw_status == 'awaiting_farmer' or raw_query.status == 'awaiting_farmer' %}
+  <div class="alert alert-info border border-info rounded-4 p-3 mb-4 shadow-sm bg-info-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-info text-dark"><i class="bi bi-hourglass-split me-1"></i> Awaiting Farmer Reply</span>
+      <span class="small text-dark">You requested additional details from the farmer. Once they reply, this case will notify you and return to active review.</span>
+    </div>
+    <a href="{% url 'agronomist_awaiting_info' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1">View Awaiting Queue</a>
+  </div>
+  {% endif %}
+
+  <!-- Clean Top Case Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 p-3 bg-white rounded-4 border shadow-xs">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="badge bg-dark px-3 py-1.5 rounded-pill fs-7">#{{ query.query_id }}</span>
+      {% if query.is_normal_question %}
+      <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-1.5 rounded-pill fw-semibold">
+        <i class="bi bi-chat-left-text-fill me-1"></i> {{ query.crop_name|default:"General Farming Question" }}
+      </span>
+      {% else %}
+      <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-1.5 rounded-pill fw-bold">
+        <i class="bi bi-flower1 me-1"></i> {{ query.crop_name|default:"General Crop" }}
+      </span>
+      {% endif %}
+      {% if query.status == 'under_review' %}
+      <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-1.5 rounded-pill">
+        <i class="bi bi-pencil-fill me-1"></i> In Progress
+      </span>
+      {% elif query.status == 'resolved' %}
+      <span class="badge bg-success text-white px-3 py-1.5 rounded-pill">
+        <i class="bi bi-check2-all me-1"></i> Resolved
+      </span>
+      {% else %}
+      <span class="badge bg-secondary bg-opacity-10 text-secondary border px-3 py-1.5 rounded-pill">
+        {{ query.status|title }}
+      </span>
+      {% endif %}
+    </div>
+
+    <!-- Quick Case Action Dropdown -->
+    <div class="d-flex align-items-center gap-2">
+      <form method="POST" action="{% url 'query_review' pk=query.pk %}" class="d-inline m-0" onsubmit="return confirm('Release this query back to the Open Pool for other specialists?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="transfer_case">
+        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Release case back to open pool">
+          <i class="bi bi-arrow-left-right me-1"></i> Transfer Case
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main 2-Column Responsive Workspace: LEFT = Question & Chat, RIGHT = Answer & AI -->
+  <div class="row g-4">
+
+    <!-- ================================================================= -->
+    <!-- LEFT COLUMN: Farmer's Question & Consultation History             -->
+    <!-- ================================================================= -->
+    <div class="col-lg-6">
+
+      <!-- Card 1: The Farmer's Question Details -->
+      <div class="review-workspace-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-question-circle-fill text-success"></i> Farmer's Question
+          </h2>
+          <span class="small text-muted">{{ query.date|default:"Recently submitted" }}</span>
+        </div>
+
+        <!-- Question Title -->
+        <h3 class="h6 fw-bold text-dark mb-2" style="line-height: 1.4;">
+          {{ query.title }}
+        </h3>
+
+        <!-- Meta Grid -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge bg-light text-dark border"><i class="bi bi-person me-1 text-success"></i> {{ query.farmer_name|default:"Farmer" }}</span>
+          <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1 text-danger"></i> {{ query.location|default:"India" }}</span>
+          {% if query.crop_variety %}
+          <span class="badge bg-light text-dark border">Variety: {{ query.crop_variety }}</span>
+          {% endif %}
+          {% if query.stage %}
+          <span class="badge bg-light text-dark border">Stage: {{ query.stage }}</span>
+          {% endif %}
+          {% if query.urgency %}
+          <span class="badge {% if query.urgency == 'urgent' %}bg-danger bg-opacity-10 text-danger border-danger{% else %}bg-warning bg-opacity-15 text-dark{% endif %} border">
+            {{ query.urgency|title }} Priority
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Specimen Photo (if attached) -->
+        {% if query.image %}
+        <div class="mb-3 rounded-3 overflow-hidden border bg-light text-center">
+          <a href="{{ query.image.url }}" target="_blank" title="Click to view full resolution image">
+            <img src="{{ query.image.url }}" alt="{{ query.title }}" class="img-fluid w-100" style="max-height: 240px; object-fit: cover;">
+            <div class="p-1.5 text-center bg-dark bg-opacity-75 text-white small">
+              <i class="bi bi-arrows-fullscreen me-1"></i> Click to view full resolution photo
+            </div>
+          </a>
+        </div>
+        {% endif %}
+
+        <!-- Symptoms & Observation -->
+        <div class="mb-3">
+          <label class="small text-muted fw-bold d-block mb-1">Observed Symptoms & Problem Details:</label>
+          <div class="farmer-quote-box">
+            <p class="small text-dark mb-0 fw-medium" style="white-space: pre-wrap; line-height: 1.5;">{{ query.description|default:"No additional notes provided." }}</p>
+          </div>
+        </div>
+
+        <!-- Prior Spray History -->
+        {% if query.treatment_history %}
+        <div class="p-2.5 rounded-3 bg-light border small text-muted">
+          <strong class="text-dark"><i class="bi bi-shield-shaded me-1"></i> Sprays in Last 15 Days:</strong>
+          {{ query.treatment_history }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Card 2: Consultation Clarification & Chat Thread -->
+      <div class="review-workspace-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-chat-left-dots-fill text-primary"></i> Consultation Messages
+          </h2>
+          <span class="badge bg-light text-dark border">{{ query.messages|length|default:"0" }} message{{ query.messages|length|pluralize }}</span>
+        </div>
+
+        <!-- Chat History -->
+        {% if query.messages %}
+        <div class="d-flex flex-column gap-2 mb-3" style="max-height: 340px; overflow-y: auto;">
+          {% for msg in query.messages %}
+          {% if msg.sender_role == 'farmer' %}
+          <!-- Farmer message -->
+          <div class="chat-bubble-farmer">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge bg-success text-white"><i class="bi bi-person-fill me-1"></i> Farmer ({{ msg.sender.get_full_name|default:msg.sender.username }})</span>
+              <small class="text-muted">{{ msg.created_at|date:"d M, h:i A" }}</small>
+            </div>
+            <p class="small text-dark mb-0" style="white-space: pre-wrap; line-height: 1.45;">{{ msg.message }}</p>
+            {% if msg.attachment %}
+            <div class="mt-2">
+              <a href="{{ msg.attachment.url }}" target="_blank">
+                <img src="{{ msg.attachment.url }}" alt="Specimen Attachment" class="img-fluid rounded border" style="max-height: 120px;">
+              </a>
+            </div>
+            {% endif %}
+          </div>
+          {% elif msg.sender_role == 'agronomist' %}
+          <!-- Agronomist message -->
+          <div class="chat-bubble-doctor">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge bg-primary text-white"><i class="bi bi-award-fill me-1"></i> Dr. {{ msg.sender.get_full_name|default:msg.sender.username }}</span>
+              <small class="text-muted">{{ msg.created_at|date:"d M, h:i A" }}</small>
+            </div>
+            <p class="small text-dark mb-0" style="white-space: pre-wrap; line-height: 1.45;">{{ msg.message }}</p>
+          </div>
+          {% else %}
+          <!-- System update -->
+          <div class="text-center my-1">
+            <span class="badge bg-light text-muted border small"><i class="bi bi-info-circle me-1"></i> {{ msg.message }}</span>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="small text-muted mb-3 fst-italic">No clarification messages exchanged yet. You can ask the farmer for additional photos or details below.</p>
+        {% endif %}
+
+        <!-- Clean Form: Ask Farmer for More Details -->
+        {% if query.status != 'resolved' %}
+        <form method="POST" action="{% url 'query_review' pk=query.pk %}" class="mt-2 border-top pt-3" id="askDetailsForm">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="request_info">
+          
+          <label class="form-label small fw-bold text-dark d-flex justify-content-between align-items-center mb-1">
+            <span>Ask Farmer for More Details:</span>
+            <small class="text-muted fw-normal">Presets:</small>
+          </label>
+
+          <!-- Quick Template Chips -->
+          <div class="d-flex flex-wrap gap-1 mb-2">
+            <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDetailsQuestion('Please upload a clear close-up photo of the affected leaf surface and underside in natural daylight.')">📷 Leaf Photo</button>
+            <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDetailsQuestion('Please specify the exact chemical/fertilizer sprayed in the last 10 days, with dosage per liter.')">🧪 Spray Dosage</button>
+            <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDetailsQuestion('Please slice a cut near the lower stem soil line and check if brown discoloration or root rotting is visible.')">🌿 Stem & Root</button>
+            <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDetailsQuestion('Please report whether water stagnation occurred and what irrigation system (drip/flood) you use.')">💧 Irrigation</button>
+          </div>
+
+          <div class="input-group">
+            <textarea name="requested_info" id="requestedInfoInput" class="form-control form-control-sm" rows="2" placeholder="Ask farmer for specific symptoms, leaf photos, or past dosage..." required></textarea>
+            <button type="submit" class="btn btn-warning text-dark fw-bold px-3">
+              <i class="bi bi-send-fill me-1"></i> Ask Farmer
+            </button>
+          </div>
+          <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">
+            Farmer is alerted on mobile & dashboard. The case safely moves to your "Awaiting Information" queue until they reply.
+          </small>
+        </form>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- RIGHT COLUMN: Agronomist's Prescription & AI Recommendation       -->
+    <!-- ================================================================= -->
+    <div class="col-lg-6">
+      <div class="review-workspace-card p-4">
+        
+        <!-- Header with Title & One-Click AI Button -->
+        <!-- Header with Title & One-Click AI Button -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+          <div>
+            <h2 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-file-earmark-medical-fill text-success"></i> Expert Response Workspace
+            </h2>
+            <small class="text-muted" id="responseHeaderSubtitle">Provide verified agricultural advice or treatment prescription</small>
+          </div>
+
+          <!-- The Clean AI Recommendation Button -->
+          <button type="button" class="btn btn-sm text-white rounded-pill px-3 py-1.5 shadow-xs fw-semibold" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9);" onclick="toggleAiRecommendation()" id="btnToggleAi">
+            <i class="bi bi-magic me-1"></i> AI Recommendation
+          </button>
+        </div>
+
+        <!-- Mode Toggle Pill: Advisory vs Clinical Treatment -->
+        <div class="d-flex p-1 bg-light rounded-pill border mb-3" role="group">
+          <button type="button" class="btn btn-sm rounded-pill flex-fill fw-semibold py-1.5" id="btnModeAdvisory" onclick="setResponseMode('advisory')">
+            <i class="bi bi-chat-left-text-fill me-1"></i> General Advisory / Answer
+          </button>
+          <button type="button" class="btn btn-sm rounded-pill flex-fill fw-semibold py-1.5" id="btnModeClinical" onclick="setResponseMode('clinical')">
+            <i class="bi bi-capsule me-1"></i> Crop Disease & Spray Treatment
+          </button>
+        </div>
+
+        <!-- Clean Inline AI Recommendation Drawer (Toggled by AI Button) -->
+        <div class="ai-recommendation-card p-3 mb-3" id="aiRecommendationBox" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-1.5">
+              <span class="badge rounded-pill" style="background: #8B5CF6; color: white; font-size: 0.72rem;">
+                <i class="bi bi-robot me-1"></i> AI Diagnostic Engine
+              </span>
+              <span class="badge bg-success bg-opacity-15 text-success small" id="aiConfidenceBadge">94.8% Confidence</span>
+            </div>
+            <button type="button" class="btn-close btn-sm" onclick="toggleAiRecommendation()"></button>
+          </div>
+
+          <div class="mb-2">
+            <span class="small text-muted d-block" id="aiLabelSuggested">Suggested Recommendation:</span>
+            <strong class="text-dark" id="aiSuggestedDisease">Alternaria solani (Early Blight) & Fungal Leaf Spot</strong>
+          </div>
+
+          <div class="mb-2.5">
+            <span class="small text-muted d-block" id="aiLabelDetails">Recommended Guidance & Protocol:</span>
+            <p class="small text-dark mb-0 bg-white p-2 rounded border" id="aiSuggestedProtocol" style="white-space: pre-wrap;">1. Immediate Spray: Mancozeb 75% WP @ 2.5g per 1 Liter of water (35g per 15L knapsack pump).
+2. Spray Timing: Apply in early morning (7-9 AM) with clean neutral water. Avoid mid-day sun.
+3. Cultural Care: Clip infected lower foliage touching wet soil; ensure field drainage.
+4. Safety Period (PHI): Maintain a 5-day safety waiting interval before harvest.</p>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-sm text-white rounded-pill px-3 py-1 fw-semibold" style="background-color: #7C3AED;" onclick="applyAiRecommendation()">
+              <i class="bi bi-box-arrow-in-down me-1"></i> Insert AI Recommendation into Answer
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Answer Form -->
+        <form method="POST" action="{% url 'query_review' pk=query.pk %}" id="prescriptionForm">
+          {% csrf_token %}
+
+          <!-- ========================================================= -->
+          <!-- MODE A: GENERAL ADVISORY (No chemical treatment needed)   -->
+          <!-- ========================================================= -->
+          <div id="advisorySection">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="expertAnswerInput" class="form-label small fw-bold text-dark mb-0">
+                Expert Advisory & Answer Details <span class="text-danger">*</span>
+              </label>
+              <small class="text-muted">Insert common guidance:</small>
+            </div>
+
+            <!-- Quick Advisory Preset Chips -->
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setAdvisoryText('💧 Irrigation & Water Management Advisory:\n1. Maintain uniform soil moisture; avoid waterlogging and prolonged moisture stress.\n2. In drip irrigation, run lines during early morning (6-8 AM) for 45-60 minutes.\n3. Prepare row drainage trenches to evacuate excess standing water.')">💧 Irrigation Setup</button>
+              <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setAdvisoryText('🧪 Soil Testing Protocol:\n1. Collect V-shaped 6-8 inch deep soil samples from 8-10 spots across the field.\n2. Mix thoroughly, shade dry, divide by quartering method to 500g.\n3. Submit to nearest KVK or taluka soil lab for pH, EC, Organic Carbon & NPK analysis.')">🧪 Soil Testing</button>
+              <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setAdvisoryText('☁️ Weather Mitigation Advisory:\n1. Hold all foliar sprays and fertilizer top-dressing if rainfall is forecast within 24 hours.\n2. Ensure field perimeter drainage channels are clear to prevent water stagnation.\n3. After rains subside, apply a protective micronutrient spray to restore plant vigor.')">☁️ Weather Advice</button>
+              <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setAdvisoryText('🏛️ Government Subsidy Guidance:\n1. Apply online via state portal (e.g. iKhedut / MahaDBT / PMKSY).\n2. Required documents: 7/12 & 8A land records, Aadhaar card, bank passbook, and electricity bill.\n3. 50% to 70% subsidy is available for micro-irrigation and solar pump installations for small/marginal farmers.')">🏛️ Scheme Subsidy</button>
+              <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setAdvisoryText('🌱 Optimal Sowing & Seed Treatment:\n1. Use certified seeds with verified 95%+ germination rate.\n2. Seed treatment: Treat seeds with Trichoderma viride @ 5-10g/kg seed or Rhizobium/Azotobacter bio-culture.\n3. Maintain recommended row spacing to ensure cross aeration.')">🌱 Sowing & Seeds</button>
+              <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setAdvisoryText('🌿 Organic Farm Advisory (Jeevamrit & Mulching):\n1. Prepare Jeevamrit: 10kg cow dung + 10L cow urine + 2kg jaggery + 2kg besan + 200L water; ferment for 48 hours.\n2. Apply with irrigation water or spray @ 10% concentration every 15 days.\n3. Spread a 3-inch straw mulch layer across rows to conserve moisture and suppress weeds.')">🌿 Organic Farming</button>
+            </div>
+
+            <textarea 
+              name="response" 
+              class="form-control" 
+              id="expertAnswerInput" 
+              rows="9" 
+              placeholder="Write your comprehensive agricultural advice, step-by-step guidance, recommendations, or answers to the farmer's question here. No chemical spray treatment needed."
+              required
+            >{{ query.expert_response|default:'' }}</textarea>
+            <small class="text-muted d-block mt-1">
+              <i class="bi bi-info-circle me-1"></i> Best for weather, government schemes, soil testing, market rates, irrigation, and general queries.
+            </small>
+          </div>
+
+          <!-- ========================================================= -->
+          <!-- MODE B: CROP DISEASE & SPRAY PRESCRIPTION                 -->
+          <!-- ========================================================= -->
+          <div id="clinicalSection" style="display: none;">
+            <!-- Confirmed Clinical Diagnosis -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="confirmedDiagnosis" class="form-label small fw-bold text-dark mb-0">
+                  1. Confirmed Diagnosis <span class="text-danger">*</span>
+                </label>
+                <small class="text-muted">Insert common condition:</small>
+              </div>
+              
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDiagnosis('Early Blight (Alternaria solani)')">Early Blight</button>
+                <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDiagnosis('Late Blight (Phytophthora infestans)')">Late Blight</button>
+                <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDiagnosis('Whitefly & Sucking Pest Infestation')">Whitefly</button>
+                <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDiagnosis('Nutrient (Zinc / Boron) Deficiency')">Nutrient Deficiency</button>
+                <button type="button" class="badge bg-light text-dark border pill-chip" onclick="setDiagnosis('Pre-Monsoon Humidity & Weather Stress Advisory')">Weather Stress</button>
+              </div>
+
+              <input 
+                type="text" 
+                class="form-control form-control-sm" 
+                id="confirmedDiagnosis" 
+                value="{{ query.expert_response|default:'' }}" 
+                placeholder="e.g. Alternaria Early Blight / Sucking Pest Attack"
+              >
+            </div>
+
+            <!-- Treatment & Spray Schedule -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="doctorPrescription" class="form-label small fw-bold text-dark mb-0">
+                  2. Treatment & Spray Schedule (Dosage & Timing)
+                </label>
+                <small class="text-muted">Add snippets:</small>
+              </div>
+
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="badge bg-light text-purple border pill-chip" style="color: #7C3AED;" onclick="appendSnippet('\n- Recommended Spray: Mancozeb 75% WP @ 2.5g per 1 Liter of water (35g per 15L knapsack pump).')">+ Fungicide Dose</button>
+                <button type="button" class="badge bg-light text-success border pill-chip" onclick="appendSnippet('\n- Spray Timing: Early morning (7:00 AM - 9:30 AM). Avoid spraying during windy mid-day heat.')">+ Spray Timing</button>
+                <button type="button" class="badge bg-light text-warning border pill-chip text-dark" onclick="appendSnippet('\n- Cultural Management: Clip lower infected leaves touching soil; ensure zero water stagnation.')">+ Cultural Care</button>
+                <button type="button" class="badge bg-light text-danger border pill-chip" onclick="appendSnippet('\n- Pre-Harvest Safety Interval (PHI): Maintain a strict 5-day waiting period before picking fruits.')">+ Safety PHI</button>
+              </div>
+
+              <textarea 
+                name="prescription" 
+                class="form-control" 
+                id="doctorPrescription" 
+                rows="7" 
+                placeholder="1. Chemical / Bio-formulation name & dosage per liter of water&#10;2. Pump preparation & spray application timing&#10;3. Preventative field practices & safety interval before harvest (PHI)..."
+              >{{ query.expert_prescription|default:'' }}</textarea>
+            </div>
+          </div>
+
+          <!-- Submit Action -->
+          <div class="pt-3">
+            <button type="submit" name="action" value="resolve" id="btnSubmitResolution" class="btn btn-agri-primary w-100 py-2.5 fw-bold rounded-pill shadow-xs">
+              <i class="bi bi-send-check-fill me-1"></i> Send Expert Answer to Farmer
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentResponseMode = 'advisory';
+
+  function setResponseMode(mode) {
+    currentResponseMode = mode;
+    const isAdv = (mode === 'advisory');
+    const btnAdv = document.getElementById('btnModeAdvisory');
+    const btnClin = document.getElementById('btnModeClinical');
+    const secAdv = document.getElementById('advisorySection');
+    const secClin = document.getElementById('clinicalSection');
+    const btnSub = document.getElementById('btnSubmitResolution');
+    const subtitle = document.getElementById('responseHeaderSubtitle');
+    const advInput = document.getElementById('expertAnswerInput');
+    const clinDiag = document.getElementById('confirmedDiagnosis');
+    const prescInput = document.getElementById('doctorPrescription');
+
+    if (isAdv) {
+      btnAdv.style.backgroundColor = '#2D6A4F';
+      btnAdv.style.color = '#ffffff';
+      btnClin.style.backgroundColor = 'transparent';
+      btnClin.style.color = '#4b5563';
+
+      secAdv.style.display = 'block';
+      secClin.style.display = 'none';
+
+      advInput.required = true;
+      clinDiag.required = false;
+
+      // Sync from clinical diagnosis if advInput is empty
+      if (!advInput.value.trim() && clinDiag.value.trim()) {
+        advInput.value = clinDiag.value.trim();
+      }
+
+      // In advisory mode, clear prescription so treatment box does not get saved
+      prescInput.value = '';
+
+      btnSub.innerHTML = '<i class="bi bi-send-check-fill me-1"></i> Send Expert Answer to Farmer';
+      if (subtitle) subtitle.textContent = 'Formulate expert advisory, practical farming guidance, or direct answers';
+    } else {
+      btnClin.style.backgroundColor = '#2D6A4F';
+      btnClin.style.color = '#ffffff';
+      btnAdv.style.backgroundColor = 'transparent';
+      btnAdv.style.color = '#4b5563';
+
+      secAdv.style.display = 'none';
+      secClin.style.display = 'block';
+
+      advInput.required = false;
+      clinDiag.required = true;
+
+      // Sync to clinical diagnosis if currently empty
+      if (!clinDiag.value.trim() && advInput.value.trim()) {
+        clinDiag.value = advInput.value.trim().split('\n')[0];
+      }
+
+      btnSub.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Sign & Send Prescription to Farmer';
+      if (subtitle) subtitle.textContent = 'Formulate clinical diagnosis & chemical/bio spray schedule';
+    }
+  }
+
+  // Ensure before submitting in clinical mode, response field carries the diagnosis value
+  const prescriptionForm = document.getElementById('prescriptionForm');
+  if (prescriptionForm) {
+    prescriptionForm.addEventListener('submit', function(e) {
+      if (currentResponseMode === 'clinical') {
+        const diagVal = document.getElementById('confirmedDiagnosis').value;
+        document.getElementById('expertAnswerInput').value = diagVal;
+      }
+    });
+  }
+
+  function toggleAiRecommendation() {
+    const box = document.getElementById('aiRecommendationBox');
+    if (box) {
+      if (box.style.display === 'none' || box.style.display === '') {
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        box.style.display = 'none';
+      }
+    }
+  }
+
+  function setDetailsQuestion(text) {
+    const el = document.getElementById('requestedInfoInput');
+    if (el) {
+      el.value = text;
+      el.focus();
+    }
+  }
+
+  function setAdvisoryText(text) {
+    const el = document.getElementById('expertAnswerInput');
+    if (el) {
+      el.value = text;
+      el.focus();
+    }
+  }
+
+  function setDiagnosis(text) {
+    const el = document.getElementById('confirmedDiagnosis');
+    if (el) {
+      el.value = text;
+      el.focus();
+    }
+  }
+
+  function appendSnippet(snippet) {
+    const el = document.getElementById('doctorPrescription');
+    if (el) {
+      if (el.value.trim().length > 0) {
+        el.value = el.value.trim() + snippet;
+      } else {
+        el.value = snippet.trim();
+      }
+      el.focus();
+    }
+  }
+
+  function applyAiRecommendation() {
+    const crop = "{{ query.crop_name|lower }}";
+    const title = "{{ query.title|lower }}";
+    
+    if (currentResponseMode === 'advisory') {
+      let advice = "Expert Agricultural Advisory:\n1. Field Observation: Based on current seasonal conditions, maintain uniform irrigation and avoid soil moisture stress.\n2. Nutrient Guidance: Apply well-decomposed FYM @ 5 tons/acre or foliar 19:19:19 NPK @ 5g/L water to boost crop health.\n3. Cultural Practice: Maintain weed-free crop rows with light intercultivation.\n4. Follow-up: If you observe any physical leaf spots or wilting, upload a daylight photo for specific disease diagnostics.";
+
+      if (crop.includes('weather') || title.includes('weather') || title.includes('rain')) {
+        advice = "Weather & Rainfall Advisory:\n1. Rain Protection: Suspend all foliar sprays and irrigation if rainfall is forecast within 24 hours.\n2. Drainage: Clear field boundary trenches to evacuate excess water and prevent root rotting.\n3. Post-Rain Shield: Apply a protective spray of Mancozeb 75% WP @ 2.5g/L water after rains to prevent soil-borne spore infection.\n4. Harvest Note: Mature crop should be harvested without delay and stored in a well-ventilated, dry shed.";
+      } else if (crop.includes('soil') || title.includes('soil') || title.includes('test')) {
+        advice = "Soil Testing & Fertility Advisory:\n1. Sampling Depth: Take V-shaped cuts to a depth of 15 cm (6 inches) across 8-10 points in the field.\n2. Sample Preparation: Combine samples in a clean container, shade dry, divide by quartering method to 500g.\n3. Testing: Submit sample to your local KVK or government soil laboratory for Soil Health Card parameters.\n4. Application: Apply fertilizers strictly according to soil test recommendations to optimize input cost.";
+      } else if (title.includes('scheme') || title.includes('subsidy')) {
+        advice = "Government Scheme & Subsidy Guidance:\n1. Eligible Schemes: Check the state portal (iKhedut / MahaDBT / PMKSY) for micro-irrigation and solar pump subsidy windows.\n2. Documents Required: 7/12 & 8A land records, Aadhaar card, bank passbook, and electricity bill.\n3. Subsidy: 50% to 70% assistance is provided to small and marginal farmers.\n4. Verification: A designated agricultural officer will inspect field coordinates before subsidy sanction.";
+      }
+
+      const input = document.getElementById('expertAnswerInput');
+      if (input) input.value = advice;
+    } else {
+      let diag = "Early Blight (Alternaria solani)";
+      let presc = "1. Immediate Spray: Mancozeb 75% WP @ 2.5g per 1 Liter of water (35g per 15L knapsack pump).\n2. Follow-up Systemic: If spots spread within 5 days, spray Azoxystrobin 18.2% + Difenoconazole 11.4% SC @ 1ml/L.\n3. Sanitation: Clip and safely burn lower infected foliage touching wet soil.\n4. Spray Timing: Early morning (7:00 AM - 9:30 AM) with clean neutral water. Avoid mid-day sun.\n5. Pre-Harvest Interval (PHI): Maintain a strict 5-day safety waiting period.";
+
+      if (crop.includes('weather') || title.includes('weather')) {
+        diag = "Pre-Monsoon Humidity & Weather Stress Advisory";
+        presc = "1. Spray Advisory: With shifting weather patterns, do not apply foliar sprays under windy conditions or within 4 hours of anticipated rainfall.\n2. Protective Foliar Nutrition: Spray 19:19:19 NPK @ 5g/L + Chelated Micronutrients @ 1g/L to strengthen crop immunity.\n3. Preventive Anti-Fungal Shield: If humidity remains above 80%, spray Mancozeb 75% WP @ 2.5g/L water in late afternoon.\n4. Soil & Water Drainage: Ensure zero water stagnation in crop rows to avoid collar rot.";
+      } else if (crop.includes('cotton')) {
+        diag = "Sucking Pest Complex & Whitefly (Bemisia tabaci)";
+        presc = "1. Immediate Spray: Diafenthiuron 50% WP @ 1.2g per 1 Liter of water (18g per 15L knapsack pump).\n2. Alternative Bio-Control: Neem oil (10,000 ppm) @ 2ml/L with 0.5ml sticker solution.\n3. Cultural Action: Install 10 yellow sticky traps per acre at crop canopy height.\n4. Pre-Harvest Interval (PHI): Maintain 15-day safety waiting period.";
+      }
+
+      const diagInput = document.getElementById('confirmedDiagnosis');
+      const prescInput = document.getElementById('doctorPrescription');
+
+      if (diagInput) diagInput.value = diag;
+      if (prescInput) prescInput.value = presc;
+    }
+
+    // Close AI drawer with smooth feedback
+    const box = document.getElementById('aiRecommendationBox');
+    if (box) box.style.display = 'none';
+
+    if (window.showAgriToast) {
+      showAgriToast('AI Recommendation Applied', 'Guidance populated into your response.', 'success');
+    }
+  }
+
+  // Initialize response mode based on existing data and question type
+  document.addEventListener('DOMContentLoaded', function() {
+    const hasPrescription = "{{ query.expert_prescription|escapejs }}".trim().length > 0;
+    const isNormalQuestion = {% if query.is_normal_question %}true{% else %}false{% endif %};
+    if (hasPrescription) {
+      setResponseMode('clinical');
+    } else if (isNormalQuestion) {
+      setResponseMode('advisory');
+    } else {
+      setResponseMode('clinical');
+    }
+  });
+</script>
+{% endblock %}

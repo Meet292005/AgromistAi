@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Mobile Sidebar Overlay Backdrop -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar (Desktop & Mobile Drawer) -->
+  {% block sidebar %}
+  {% endblock %}
+
+  <!-- Main Content Area -->
+  <main class="dashboard-main">
+    <!-- Navbar -->
+    {% block navbar %}
+    {% endblock %}
+
+    <!-- Flash Messages Container -->
+    {% if messages %}
+    <div class="container-fluid px-3 px-lg-4 pt-3">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 mb-3" role="alert">
+        <i class="bi {% if message.tags == 'error' or message.tags == 'danger' %}bi-exclamation-triangle-fill text-danger{% elif message.tags == 'warning' %}bi-exclamation-circle-fill text-warning{% elif message.tags == 'info' %}bi-info-circle-fill text-primary{% else %}bi-check-circle-fill text-success{% endif %} fs-5"></i>
+        <div class="flex-grow-1">{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Dashboard Body -->
+    <div class="dashboard-content">
+      {% block dashboard_content %}
+      {% endblock %}
+    </div>
+
+    <!-- Desktop Footer -->
+    <footer class="site-footer">
+      <div class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>&copy; {% now "Y" %} AgriMist — AI Agronomist Chatbot Platform. All rights reserved.</span>
+        <div class="d-flex gap-3 small">
+          <a href="{% url 'support' %}?role={{ current_role|default:'farmer' }}" data-i18n="nav_support">Help & Support</a>
+          <a href="{% url 'crop_guide' %}" data-i18n="nav_crop_guide">Crop Guide</a>
+          <a href="{% url 'profile' %}?role={{ current_role|default:'farmer' }}" data-i18n="nav_profile">Account Settings</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- Mobile Bottom Navigation Bar (Sticky for Smartphone Farmers) -->
+<nav class="mobile-bottom-nav d-lg-none" aria-label="Mobile Bottom Navigation">
+  <a href="{% url dashboard_url_name|default:'farmer_dashboard' %}" class="mobile-nav-item {% if request.path == '/farmer/' or request.path == '/agronomist/' or request.path == '/admin-portal/' %}active{% endif %}">
+    <i class="bi bi-house-door-fill"></i>
+    <span data-i18n="mobile_home">Home</span>
+  </a>
+  <a href="{% url 'submit_query' %}" class="mobile-nav-item highlight-ask {% if '/submit-query/' in request.path %}active{% endif %}">
+    <div class="ask-btn-bubble">
+      <i class="bi bi-chat-dots-fill"></i>
+    </div>
+    <span data-i18n="mobile_ask">Ask</span>
+  </a>
+  <a href="{% url 'my_queries' %}" class="mobile-nav-item {% if '/queries/' in request.path %}active{% endif %}">
+    <i class="bi bi-journal-check"></i>
+    <span data-i18n="mobile_queries">Queries</span>
+  </a>
+  <a href="{% url 'profile' %}?role={{ current_role|default:'farmer' }}" class="mobile-nav-item {% if '/profile/' in request.path %}active{% endif %}">
+    <i class="bi bi-person-circle"></i>
+    <span data-i18n="mobile_profile">Profile</span>
+  </a>
+</nav>
+
+<!-- Toast Notification Container for Live Pop-Up Alerts (Top Right Floating) -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 99999; pointer-events: none;" id="agriToastContainer"></div>
+{% endblock %}

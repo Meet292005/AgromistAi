@@ -1,0 +1,134 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Verify Agronomists - AgriMist Admin{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(233, 196, 106, 0.2); color: #FDE047;">Platform Admin</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'admin_dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i><span data-i18n="nav_dashboard">Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_verify_agronomists' %}" class="sidebar-link active"><i class="bi bi-patch-check-fill"></i><span data-i18n="admin_stat_pending_verif">Verify Agronomists</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'admin_knowledge_base' %}" class="sidebar-link"><i class="bi bi-journal-bookmark-fill"></i><span data-i18n="admin_kb_title">Knowledge Base</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=admin" class="sidebar-link"><i class="bi bi-person-fill"></i><span data-i18n="nav_profile">Profile</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span data-i18n="nav_logout">Logout</span></a>
+      </li>
+    </ul>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-muted">Admin</a> &nbsp;/&nbsp; <strong class="text-dark">Agronomist Verification</strong>
+    </div>
+  </div>
+  <div class="navbar-right">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> Back to Admin Dashboard
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">Agronomist Credential Verification</h1>
+      <p class="text-muted small mb-0">Inspect educational diplomas, ICAR registrations, and institutional affiliations before approving diagnostic authority.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for agro in agronomists %}
+    <div class="col-lg-6">
+      <div class="agri-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="user-avatar-circle" style="width: 48px; height: 48px; font-size: 1.1rem; background: var(--color-forest-green); color: white;">
+                {{ agro.name|slice:":2" }}
+              </div>
+              <div>
+                <h3 class="h5 fw-bold text-dark mb-0.5">{{ agro.name }}</h3>
+                <span class="small text-muted"><i class="bi bi-geo-alt"></i> {{ agro.location }} &bull; Applied: {{ agro.applied_date }}</span>
+              </div>
+            </div>
+            <span class="badge bg-warning bg-opacity-25 text-dark border border-warning px-2.5 py-1 small">
+              {{ agro.status }}
+            </span>
+          </div>
+
+          <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="row g-2 small">
+              <div class="col-sm-6">
+                <span class="text-muted d-block">Qualification:</span>
+                <strong class="text-dark">{{ agro.qualification }}</strong>
+              </div>
+              <div class="col-sm-6">
+                <span class="text-muted d-block">Experience:</span>
+                <strong class="text-dark">{{ agro.experience }}</strong>
+              </div>
+              <div class="col-12 mt-2">
+                <span class="text-muted d-block">Specialization:</span>
+                <strong class="text-success">{{ agro.specialization }}</strong>
+              </div>
+              <div class="col-12 mt-1">
+                <span class="text-muted d-block">Organization:</span>
+                <strong class="text-dark">{{ agro.organization }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Verification File -->
+          <div class="p-2.5 rounded-3 border bg-white d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i>
+              <div>
+                <strong class="d-block small text-dark">{{ agro.certificate_doc }}</strong>
+                <span class="small text-muted">Scanned Original &bull; 2.4 MB</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="alert('Viewing original certificate document for {{ agro.name }}');">
+              <i class="bi bi-eye"></i> View
+            </button>
+          </div>
+        </div>
+
+        <!-- Approval / Rejection Controls -->
+        <div class="pt-3 border-top d-flex gap-2">
+          <form method="POST" action="{% url 'admin_verify_agronomists' %}" class="w-100 d-flex gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="agro_id" value="{{ agro.id }}">
+            <button type="submit" name="action" value="approve" class="btn btn-success flex-grow-1 py-2">
+              <i class="bi bi-check-circle-fill me-1"></i> Approve & Grant Expert Access
+            </button>
+            <button type="submit" name="action" value="reject" class="btn btn-outline-danger py-2" onclick="return confirm('Confirm rejection of this applicant?');">
+              <i class="bi bi-x-circle me-1"></i> Reject
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

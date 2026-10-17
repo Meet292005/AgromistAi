@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AgriMist - Project Overview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 20% 30%, #2D6A4F 0%, #1B4332 60%, #0F281E 100%);
+      color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .background-pattern {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .brand-container {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      max-width: 960px;
+      padding: 0 40px;
+      animation: fadeIn 1s ease-out;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(82, 183, 136, 0.5);
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #D8F3DC;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .brand-logo-icon {
+      width: 68px;
+      height: 68px;
+      background: #52B788;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(82, 183, 136, 0.4);
+    }
+    .brand-logo-icon svg {
+      width: 38px;
+      height: 38px;
+      fill: #1B4332;
+    }
+    h1 {
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+    h1 span.accent {
+      color: #E9C46A;
+      display: inline-block;
+    }
+    p.lead-text {
+      font-size: 21px;
+      color: #D8F3DC;
+      line-height: 1.5;
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+    .feature-chips {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      padding: 12px 24px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
+    .chip svg {
+      width: 20px;
+      height: 20px;
+      fill: #52B788;
+    }
+    .footer-note {
+      position: absolute;
+      bottom: 24px;
+      font-size: 13px;
+      color: rgba(216, 243, 220, 0.65);
+      letter-spacing: 0.5px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="background-pattern"></div>
+  <div class="brand-container">
+    <div class="brand-badge">
+      <span>Official Project Demonstration</span>
+    </div>
+    <br>
+    <div class="brand-logo-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+      </svg>
+    </div>
+    <h1>AgriMist <span class="accent">AI Agronomist</span> Platform</h1>
+    <p class="lead-text">
+      Comprehensive Agricultural Web Application & Hybrid AI Advisory System<br>
+      Built for Indian Farmers with ICAR Guidelines, Multilingual UI, and Offline PWA Support
+    </p>
+
+    <div class="feature-chips">
+      <div class="chip">
+        <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+        <span>Farmer & Agronomist Portals</span>
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        <span>Instant AI Disease Scan</span>
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+        <span>4 Indian Languages (EN / HI / MR / GU)</span>
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+        <span>Installable Offline PWA</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">
+    Department of Agricultural Computer Applications • Capstone Prototype Demonstration
+  </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="100%" height="100%">
+    <rect width="200" height="150" rx="12" fill="#F0FDF4"/>
+    <path d="M0 95 Q100 80 200 90 L200 150 L0 150 Z" fill="#BBF7D0"/>
+    <path d="M0 120 Q100 105 200 115 L200 150 L0 150 Z" fill="#4ADE80"/>
+    <!-- Cotton Stalk & Boll -->
+    <g transform="translate(100, 75)">
+      <!-- Brown stem & dry bracts -->
+      <path d="M0 55 L0 -20" stroke="#78350F" stroke-width="4"/>
+      <path d="M-25 10 Q0 -5 25 10" stroke="#78350F" stroke-width="3" fill="none"/>
+      <!-- Bracts -->
+      <path d="M-26 -15 L-20 5 L-5 2 L-15 -18 Z" fill="#92400E"/>
+      <path d="M26 -15 L20 5 L5 2 L15 -18 Z" fill="#92400E"/>
+      <!-- White fluffy cotton puffs -->
+      <circle cx="-14" cy="-6" r="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="14" cy="-6" r="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="0" cy="-20" r="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+      <circle cx="0" cy="4" r="15" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+    </g>
+  </svg>

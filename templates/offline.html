@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Offline - AgriMist | AI Agronomist Platform{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex flex-column align-items-center justify-content-center px-3 py-5" style="background: radial-gradient(circle at 50% 20%, #E8F5E9 0%, #F8FAF5 60%);">
+  <div class="card border-0 shadow-lg p-4 p-md-5 text-center" style="max-width: 620px; border-radius: 24px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+    
+    <!-- Offline Animated Visual -->
+    <div class="mx-auto mb-4 position-relative d-inline-flex align-items-center justify-content-center" style="width: 96px; height: 96px; border-radius: 50%; background: #D8F3DC;">
+      <i class="bi bi-wifi-off text-success" style="font-size: 3rem;"></i>
+      <span class="position-absolute top-0 end-0 p-2 bg-danger border border-light rounded-circle animate-pulse"></span>
+    </div>
+
+    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-1.5 rounded-pill mb-3 mx-auto fw-semibold" style="width: fit-content;">
+      <i class="bi bi-cloud-slash me-1"></i> No Internet Connection Detected
+    </span>
+
+    <h2 class="fw-bold text-dark mb-2" data-i18n="offlineTitle">You Are Currently Offline</h2>
+    <h5 class="text-secondary fw-normal mb-3" style="font-size: 1.05rem;">आप वर्तमान में ऑफ़लाइन हैं</h5>
+
+    <p class="text-muted mb-4 small" data-i18n="offlineDesc">
+      AgriMist is designed to help farmers even with patchy rural network. You can still access previously viewed queries, emergency numbers, and offline crop guides.
+    </p>
+
+    <!-- Action Buttons -->
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
+      <button onclick="window.location.reload();" class="btn btn-success px-4 py-2 rounded-pill fw-semibold shadow-sm d-flex align-items-center gap-2">
+        <i class="bi bi-arrow-clockwise"></i>
+        <span>Retry Connection / पुनः प्रयास करें</span>
+      </button>
+
+      <a href="{% url 'farmer_dashboard' %}" class="btn btn-outline-success px-4 py-2 rounded-pill fw-semibold">
+        <i class="bi bi-house-door me-1"></i> Cached Dashboard
+      </a>
+    </div>
+
+    <!-- Quick Offline Emergency Help -->
+    <div class="p-3 rounded-4 border text-start mb-3" style="background: #F8FAF5;">
+      <div class="d-flex align-items-center gap-2 mb-2 text-success fw-bold">
+        <i class="bi bi-telephone-inbound-fill"></i>
+        <span>Free Farmer Emergency Helpline (Toll-Free)</span>
+      </div>
+      <p class="small text-muted mb-2">
+        If you have urgent crop infestation or pest crisis while offline, call the Government Kisan Call Centre directly:
+      </p>
+      <a href="tel:18001801551" class="btn btn-sm btn-light border text-success fw-bold d-inline-flex align-items-center gap-2">
+        <i class="bi bi-telephone"></i> 1800-180-1551 (Kisan Helpline)
+      </a>
+    </div>
+
+    <div class="small text-muted">
+      <i class="bi bi-shield-check text-success me-1"></i> AgriMist PWA will automatically sync your updates when back online.
+    </div>
+  </div>
+</div>
+{% endblock %}

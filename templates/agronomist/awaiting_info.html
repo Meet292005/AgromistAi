@@ -1,0 +1,156 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Awaiting Information - AgriMist Agronomist{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item"><a href="{% url 'agronomist_dashboard' %}" class="sidebar-link"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_new_queries' %}" class="sidebar-link"><i class="bi bi-bell-fill"></i><span>New Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link"><i class="bi bi-clipboard-check-fill"></i><span>My Assigned</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link active"><i class="bi bi-hourglass-split"></i><span>Awaiting Information</span><span class="menu-badge badge-yellow">{{ count }}</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link"><i class="bi bi-robot"></i><span>AI Assistance</span><span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link"><i class="bi bi-check2-circle"></i><span>Resolved Questions</span></a></li>
+      <li class="sidebar-item"><a href="{% url 'profile' %}?role=agronomist" class="sidebar-link"><i class="bi bi-person-fill"></i><span>Profile</span></a></li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10"><a href="{% url 'logout' %}" class="sidebar-link text-white-50"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></li>
+    </ul>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <a href="{% url 'agronomist_dashboard' %}" class="text-decoration-none text-muted">Agronomist</a> &nbsp;/&nbsp; <strong class="text-dark">Awaiting Farmer Information</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2 flex-wrap">
+    <!-- App Download / Install Pill -->
+    <button type="button" class="btn btn-sm btn-outline-success text-dark rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 bg-white border shadow-sm" data-pwa-install title="Download AgriMist Web App">
+      <i class="bi bi-download text-success"></i>
+      <span class="small fw-semibold d-none d-sm-inline" data-i18n="installApp">Install App</span>
+    </button>
+
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span class="current-lang-name" id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'agronomist_dashboard' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);">Queries Awaiting Additional Information</h1>
+      <p class="text-muted small mb-0">Cases where further high-resolution photos, soil pH records, or fertilizer history were requested from farmers.</p>
+    </div>
+  </div>
+
+  <div class="agri-card mb-4">
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th>Query ID & Topic</th>
+            <th>Farmer & Location</th>
+            <th>Information Requested by You</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in queries %}
+          <tr>
+            <td>
+              <a href="{% url 'query_review' pk=q.pk %}" class="text-decoration-none">
+                <strong class="text-dark d-block">#{{ q.query_id|default:q.id }}: {{ q.title }}</strong>
+              </a>
+              <small class="badge bg-light text-dark border">{{ q.crop|default:"General Inquiry" }}</small>
+            </td>
+            <td>
+              <strong class="text-dark small d-block">{{ q.farmer_name|default:q.farmer|default:"Farmer" }}</strong>
+              <small class="text-muted">{{ q.date|default:"Recently" }}</small>
+            </td>
+            <td>
+              <div class="p-2 rounded-2 bg-light border small text-dark mb-1">
+                <i class="bi bi-info-circle text-primary me-1"></i> <strong>You requested:</strong> {{ q.requested|default:q.info_requested }}
+              </div>
+              {% if q.farmer_reply_info or q.farmer_reply_image %}
+              <div class="p-2 rounded-2 bg-success bg-opacity-10 border border-success-subtle small text-success">
+                <i class="bi bi-check-circle-fill me-1"></i> <strong>Farmer reply:</strong> {{ q.farmer_reply_info|default:"Photo attached"|truncatechars:70 }}
+                {% if q.farmer_reply_image %}<span class="badge bg-success ms-1"><i class="bi bi-camera me-1"></i> Photo</span>{% endif %}
+              </div>
+              {% endif %}
+            </td>
+            <td>
+              {% if q.farmer_reply_info or q.farmer_reply_image %}
+              <span class="badge bg-success text-white py-1.5 px-2.5 rounded-pill shadow-xs">
+                <i class="bi bi-check2-circle me-1"></i> Clarification Received
+              </span>
+              {% else %}
+              <span class="badge bg-warning bg-opacity-25 text-dark border border-warning py-1.5 px-2.5 rounded-pill">
+                <i class="bi bi-hourglass-split me-1"></i> Awaiting Farmer
+              </span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if q.farmer_reply_info or q.farmer_reply_image %}
+              <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-success px-3 fw-bold shadow-xs">
+                <i class="bi bi-pencil-square me-1"></i> Write Answer
+              </a>
+              {% else %}
+              <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-outline-secondary px-3">
+                <i class="bi bi-eye me-1"></i> Review Case
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              <i class="bi bi-hourglass-check fs-2 d-block mb-2 text-secondary"></i>
+              <p class="mb-0 fw-semibold">No cases awaiting information</p>
+              <small class="text-muted">Cases where you request additional details from farmers will appear here.</small>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,503 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Farmer Dashboard — {{ farmer_fullname|default:farmer_name|default:'Farmer' }} - AgriMist{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'agronomist_dashboard' %}" class="btn-switch"><i class="bi bi-award"></i> Agronomist Portal</a>
+<a href="{% url 'admin_dashboard' %}" class="btn-switch"><i class="bi bi-shield-lock"></i> Admin Portal</a>
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <!-- Brand Header -->
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon">
+          <i class="bi bi-flower1"></i>
+        </div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn" aria-label="Close Navigation">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'farmer_dashboard' %}" class="sidebar-link active">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'submit_query' %}" class="sidebar-link">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span data-i18n="nav_ask">Ask a Question</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_queries' %}" class="sidebar-link">
+          <i class="bi bi-journal-text"></i>
+          <span data-i18n="nav_queries">My Queries</span>
+          {% if pending_count %}
+          <span class="menu-badge badge-yellow">{{ pending_count }}</span>
+          {% endif %}
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_farm' %}" class="sidebar-link">
+          <i class="bi bi-flower2"></i>
+          <span data-i18n="nav_farm">My Farm</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'crop_guide' %}" class="sidebar-link">
+          <i class="bi bi-book-fill"></i>
+          <span data-i18n="nav_crop_guide">Crop Guide</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Help & Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Sidebar Footer with Leaf Graphic & Slogan -->
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-tree text-success opacity-50 fs-2"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50" data-i18n="sidebar_slogan">
+      Better crops,<br>brighter tomorrows.
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <!-- Hamburger button for mobile drawer -->
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle" aria-label="Toggle Navigation">
+      <i class="bi bi-list"></i>
+    </button>
+    
+    <!-- Search Bar with Voice Mic Option -->
+    <div class="navbar-search-box d-none d-sm-flex align-items-center position-relative">
+      <i class="bi bi-search search-icon"></i>
+      <input type="text" class="form-control-search pe-4" id="navbarSearchInput" placeholder="Search crops, questions, advice..." data-i18n-placeholder="search_placeholder">
+      <button type="button" class="btn btn-sm text-success p-0 me-2 border-0 bg-transparent" id="btnNavbarSearchMic" title="Voice Search / Ask Query" style="font-size: 1.05rem; cursor: pointer;">
+        <i class="bi bi-mic-fill" id="searchMicIcon"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <!-- App Download / Install Pill -->
+    <button type="button" class="btn btn-sm btn-outline-success text-dark rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 bg-white border shadow-sm" data-pwa-install title="Download AgriMist Web App">
+      <i class="bi bi-download text-success"></i>
+      <span class="small fw-semibold d-none d-sm-inline" data-i18n="installApp">Install App</span>
+    </button>
+
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <!-- Notification Bell with Count Badge -->
+    <a href="{% url 'notifications' %}?role=farmer" class="nav-icon-circle position-relative" title="Notifications">
+      <i class="bi bi-bell"></i>
+      <span class="notification-badge-red">{{ unread_notifications_count|default:0 }}</span>
+    </a>
+
+    <!-- User Profile Avatar Pill -->
+    <a href="{% url 'profile' %}?role=farmer" class="nav-user-pill text-decoration-none">
+      <div class="nav-avatar-circle">{{ active_user_initials|default:'F' }}</div>
+      <div class="d-none d-md-block text-start">
+        <span class="nav-user-name d-block">{{ active_user_name|default:farmer_name }}</span>
+        <span class="nav-user-role d-block" data-i18n="role_farmer">{{ active_user_role|default:'Farmer' }}</span>
+      </div>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Pastoral Farm Banner with Greeting -->
+<div class="hero-farm-banner mb-4">
+  <div class="farm-banner-bg" style="background-image: url('{% static 'images/dashboard-banner.svg' %}');"></div>
+  <div class="farm-banner-content">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h1 class="farm-greeting-title">
+          <span data-i18n="welcome_greeting">Namaste</span>, {{ farmer_fullname|default:farmer_name|default:'Farmer' }}! 🌱
+        </h1>
+        <p class="farm-greeting-sub" data-i18n="farmer_greeting_sub">How can we help your farm today?</p>
+      </div>
+      <div class="col-md-4 text-end d-none d-md-block">
+        <a href="{% url 'submit_query' %}" class="btn btn-hero-ask shadow-sm">
+          <i class="bi bi-plus-circle me-1"></i> <span data-i18n="btn_submit_query">Ask a Question</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if queries_awaiting_reply %}
+<!-- Special Alert: Specialist Requested Information on Farmer Question -->
+<div class="alert alert-warning border-2 border-warning rounded-4 p-3.5 mb-4 shadow-sm bg-warning bg-opacity-15">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="bg-warning text-dark rounded-circle p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+        <i class="bi bi-question-circle-fill fs-3 text-dark"></i>
+      </div>
+      <div>
+        <div class="badge bg-warning text-dark fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Specialist Question Awaiting Your Reply</div>
+        <h5 class="fw-bold text-dark mb-0">{{ queries_awaiting_reply.0.agronomist }} requested details on: <strong>{{ queries_awaiting_reply.0.title }}</strong></h5>
+        <span class="small text-muted fst-italic">"{{ queries_awaiting_reply.0.info_requested|default:queries_awaiting_reply.0.requested|truncatechars:120 }}"</span>
+      </div>
+    </div>
+    <div>
+      <a href="{% url 'query_detail' pk=queries_awaiting_reply.0.pk %}" class="btn btn-warning text-dark fw-bold rounded-pill px-4 shadow-xs">
+        <i class="bi bi-reply-fill me-1"></i> Provide Details & Photos Now
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Mobile Quick Action Banner (Shown on Smartphones) -->
+<div class="d-md-none mb-3 text-center">
+  <a href="{% url 'submit_query' %}" class="btn btn-hero-ask-mobile w-100 shadow-sm py-3 fs-5 fw-bold">
+    <i class="bi bi-chat-dots-fill me-2"></i> <span data-i18n="btn_submit_query">Ask a Question</span>
+  </a>
+</div>
+
+<!-- 2x2 Quick Action Grid for Mobile -->
+<div class="d-md-none mb-4">
+  <div class="row g-2">
+    <div class="col-6">
+      <a href="{% url 'my_queries' %}" class="mobile-quick-tile text-decoration-none">
+        <div class="tile-icon-bubble bg-light-green"><i class="bi bi-journal-text"></i></div>
+        <span class="tile-title" data-i18n="nav_queries">My Queries</span>
+      </a>
+    </div>
+    <div class="col-6">
+      <a href="{% url 'my_farm' %}" class="mobile-quick-tile text-decoration-none">
+        <div class="tile-icon-bubble bg-light-sage"><i class="bi bi-flower2"></i></div>
+        <span class="tile-title" data-i18n="nav_farm">My Crops</span>
+      </a>
+    </div>
+    <div class="col-6">
+      <a href="{% url 'support' %}" class="mobile-quick-tile text-decoration-none">
+        <div class="tile-icon-bubble bg-light-orange"><i class="bi bi-person-badge-fill"></i></div>
+        <span class="tile-title" data-i18n="nav_support">Expert Help</span>
+      </a>
+    </div>
+    <div class="col-6">
+      <a href="{% url 'crop_guide' %}" class="mobile-quick-tile text-decoration-none">
+        <div class="tile-icon-bubble bg-light-blue"><i class="bi bi-book-fill"></i></div>
+        <span class="tile-title" data-i18n="nav_crop_guide">Crop Guide</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Three Action Cards matching Reference Mockup -->
+<div class="row g-3 mb-4">
+  <!-- Card 1: Ask a Question -->
+  <div class="col-md-4">
+    <div class="action-feature-card">
+      <div class="d-flex align-items-start gap-3 mb-3">
+        <div class="action-card-icon icon-sprout">
+          <i class="bi bi-flower1"></i>
+        </div>
+        <div>
+          <h3 class="action-card-heading" data-i18n="quick_assist_title">Something wrong with your crop?</h3>
+          <p class="action-card-text" data-i18n="quick_assist_desc">Tell us what is happening.</p>
+        </div>
+      </div>
+      <a href="{% url 'submit_query' %}" class="btn btn-action-card w-100">
+        <span data-i18n="btn_submit_query">Ask a Question</span>
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 2: Get Expert Advice -->
+  <div class="col-md-4">
+    <div class="action-feature-card">
+      <div class="d-flex align-items-start gap-3 mb-3">
+        <div class="action-card-icon icon-expert">
+          <i class="bi bi-person-workspace"></i>
+        </div>
+        <div>
+          <h3 class="action-card-heading" data-i18n="card_expert_title">Need expert advice?</h3>
+          <p class="action-card-text" data-i18n="card_expert_sub">Connect with verified agricultural experts.</p>
+        </div>
+      </div>
+      <a href="{% url 'submit_query' %}" class="btn btn-action-card w-100">
+        <span data-i18n="btn_expert_help">Get Expert Help</span>
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Card 3: My Questions -->
+  <div class="col-md-4">
+    <div class="action-feature-card">
+      <div class="d-flex align-items-start gap-3 mb-3">
+        <div class="action-card-icon icon-queries">
+          <i class="bi bi-clipboard-check"></i>
+        </div>
+        <div>
+          <h3 class="action-card-heading" data-i18n="card_queries_title">My Questions</h3>
+          <p class="action-card-text" data-i18n="card_queries_sub">Check your previous questions and answers.</p>
+        </div>
+      </div>
+      <a href="{% url 'my_queries' %}" class="btn btn-action-card w-100">
+        <span data-i18n="btn_view_questions">View My Questions</span>
+        <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- My Crops Section matching Reference Mockup -->
+<div class="crops-section-card mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="section-title-bold mb-0" data-i18n="section_my_crops">My Crops</h2>
+    <a href="{% url 'my_farm' %}" class="section-link-more">
+      <span data-i18n="link_view_all">View All</span>
+      <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  <!-- Crops Row -->
+  <div class="row g-3">
+    {% for crop in crops %}
+    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+      <div class="crop-showcase-card">
+        <div class="crop-image-container">
+          <img src="{% static crop.image %}" alt="{{ crop.name }}" class="crop-thumb-img">
+        </div>
+        <div class="crop-info-body">
+          <h4 class="crop-card-name" data-crop="{{ crop.name }}">{{ crop.name }}</h4>
+          <div class="crop-growth-indicator">
+            <span class="status-dot-green"></span>
+            <span class="crop-growth-text" data-stage="{{ crop.status }}">{{ crop.status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 col-md-6 col-lg-5">
+      <div class="p-3 bg-light rounded-3 border border-dashed d-flex align-items-center gap-3">
+        <i class="bi bi-flower2 fs-2 text-success opacity-75"></i>
+        <div>
+          <span class="fw-semibold small d-block text-dark">No cultivated crops added yet</span>
+          <small class="text-muted">Register your farm's crops to receive tailored disease warnings.</small>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Add My Crop Card -->
+    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+      <a href="{% url 'my_farm' %}" class="crop-add-card text-decoration-none">
+        <div class="add-icon-plus"><i class="bi bi-plus-lg"></i></div>
+        <span class="add-crop-label" data-i18n="btn_add_crop">Add My Crop</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Questions Section matching Reference Mockup -->
+<div class="recent-questions-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="section-title-bold mb-0" data-i18n="recent_queries_title">Recent Questions</h2>
+    <a href="{% url 'my_queries' %}" class="section-link-more">
+      <span data-i18n="link_view_all">View All</span>
+      <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="question-list-group">
+    {% for q in recent_queries %}
+    <div class="question-item-row">
+      <div class="question-item-left">
+        <!-- Crop Thumbnail Image -->
+        <div class="question-crop-thumb">
+          {% if q.crop_slug == 'tomato' %}
+          <img src="{% static 'images/crop-tomato.svg' %}" alt="Tomato">
+          {% elif q.crop_slug == 'cotton' %}
+          <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton">
+          {% elif q.crop_slug == 'wheat' %}
+          <img src="{% static 'images/crop-wheat.svg' %}" alt="Wheat">
+          {% elif q.crop_slug == 'rice' %}
+          <img src="{% static 'images/crop-rice.svg' %}" alt="Rice">
+          {% else %}
+          <div class="d-flex align-items-center justify-content-center w-100 h-100 bg-success-subtle text-success rounded-circle">
+            <i class="bi bi-flower1 fs-5"></i>
+          </div>
+          {% endif %}
+        </div>
+        
+        <!-- Question Details -->
+        <div class="question-text-info">
+          <h3 class="question-item-title" data-qtitle="{% if 'tomato' in q.title|lower %}q_title_tomato{% elif 'cotton' in q.title|lower %}q_title_cotton{% elif 'wheat' in q.title|lower %}q_title_wheat{% elif 'rice' in q.title|lower or 'paddy' in q.title|lower %}q_title_rice{% endif %}">{{ q.title }}</h3>
+          <span class="question-item-meta"><span data-crop="{{ q.crop }}">{{ q.crop }}</span> &bull; {{ q.date }}</span>
+        </div>
+      </div>
+
+      <div class="question-item-right">
+        <!-- Status Pill with data-status attribute -->
+        {% if q.status == 'Under Review' %}
+        <span class="status-pill status-pill-review" data-status="Under Review">
+          <span class="pill-dot"></span> <span data-i18n="status_review">Under Review</span>
+        </span>
+        {% elif q.status == 'Answered' %}
+        <span class="status-pill status-pill-answered" data-status="Answered">
+          <i class="bi bi-check2"></i> <span data-i18n="status_answered">Answered</span>
+        </span>
+        {% else %}
+        <span class="status-pill status-pill-resolved" data-status="Resolved">
+          <i class="bi bi-check2-all"></i> <span data-i18n="status_resolved">Resolved</span>
+        </span>
+        {% endif %}
+
+        <!-- View Details Button -->
+        <a href="{% url 'query_detail' pk=q.pk %}" class="btn btn-view-question">
+          <span data-i18n="btn_view_details">View Details</span>
+        </a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-4 px-3 bg-light rounded-3 border border-dashed my-2">
+      <div class="mb-2 text-success opacity-75">
+        <i class="bi bi-chat-square-text fs-1"></i>
+      </div>
+      <h5 class="fw-bold text-dark mb-1">No Questions Asked Yet</h5>
+      <p class="text-muted small mb-3">Have a question about your crops, pests, fertilizers, soil, or weather? Ask our certified agronomists and AI engine.</p>
+      <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-primary px-3 py-2">
+        <i class="bi bi-plus-circle me-1"></i> Ask Your First Question
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchMicBtn = document.getElementById('btnNavbarSearchMic');
+    const searchInput = document.getElementById('navbarSearchInput');
+    const searchMicIcon = document.getElementById('searchMicIcon');
+
+    if (searchMicBtn && searchInput) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        const recognition = new SpeechRec();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        let isListening = false;
+
+        const langMap = {
+          en: 'en-IN',
+          hi: 'hi-IN',
+          gu: 'gu-IN',
+          mr: 'mr-IN',
+          pa: 'pa-IN',
+          te: 'te-IN'
+        };
+
+        searchMicBtn.addEventListener('click', function() {
+          if (!isListening) {
+            const activeLang = localStorage.getItem('agrimist_lang') || 'en';
+            recognition.lang = langMap[activeLang] || 'en-IN';
+            try {
+              recognition.start();
+              isListening = true;
+              searchMicIcon.className = 'bi bi-stop-circle-fill text-danger';
+              searchInput.placeholder = 'Listening... Speak your crop question';
+            } catch (e) {
+              console.warn(e);
+            }
+          } else {
+            recognition.stop();
+          }
+        });
+
+        recognition.onresult = function(event) {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            transcript += event.results[i][0].transcript;
+          }
+          searchInput.value = transcript;
+          if (event.results[0].isFinal && transcript.trim()) {
+            setTimeout(() => {
+              window.location.href = "{% url 'submit_query' %}?q=" + encodeURIComponent(transcript.trim());
+            }, 600);
+          }
+        };
+
+        recognition.onend = function() {
+          isListening = false;
+          searchMicIcon.className = 'bi bi-mic-fill text-success';
+          searchInput.placeholder = searchInput.getAttribute('data-i18n-placeholder') ? 
+            (window.translations && window.translations[localStorage.getItem('agrimist_lang') || 'en'] ? 
+              window.translations[localStorage.getItem('agrimist_lang') || 'en']['search_placeholder'] || 'Search crops, questions, advice...' : 
+              'Search crops, questions, advice...') : 'Search crops, questions, advice...';
+        };
+
+        recognition.onerror = function() {
+          isListening = false;
+          searchMicIcon.className = 'bi bi-mic-fill text-success';
+        };
+      }
+
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && searchInput.value.trim()) {
+          window.location.href = "{% url 'submit_query' %}?q=" + encodeURIComponent(searchInput.value.trim());
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,563 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}
+  {% if role == 'agronomist' %}Agronomist Profile & Credentials — {{ profile.name }}
+  {% elif role == 'admin' %}Administrator Console Profile & Security
+  {% else %}Farmer Profile & Farm Settings — {{ profile.name }}
+  {% endif %} - AgriMist
+{% endblock %}
+
+{% block portal_links %}
+{% if role == 'agronomist' %}
+  <a href="{% url 'farmer_dashboard' %}" class="btn-switch"><i class="bi bi-person"></i> Farmer Portal</a>
+  <a href="{% url 'admin_dashboard' %}" class="btn-switch"><i class="bi bi-shield-lock"></i> Admin Portal</a>
+{% elif role == 'admin' %}
+  <a href="{% url 'farmer_dashboard' %}" class="btn-switch"><i class="bi bi-person"></i> Farmer Portal</a>
+  <a href="{% url 'agronomist_dashboard' %}" class="btn-switch"><i class="bi bi-award"></i> Agronomist Portal</a>
+{% else %}
+  <a href="{% url 'agronomist_dashboard' %}" class="btn-switch"><i class="bi bi-award"></i> Agronomist Portal</a>
+  <a href="{% url 'admin_dashboard' %}" class="btn-switch"><i class="bi bi-shield-lock"></i> Admin Portal</a>
+{% endif %}
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    {% if role == 'agronomist' %}
+    <!-- Agronomist Sidebar Header -->
+    <div class="sidebar-header">
+      <a href="{% url 'agronomist_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(77, 150, 255, 0.2); color: #93C5FD;">Agronomist Desk</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_new_queries' %}" class="sidebar-link">
+          <i class="bi bi-bell-fill"></i>
+          <span data-i18n="stat_new_questions">New Questions</span>
+          <span class="menu-badge badge-yellow">4</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_assigned_queries' %}" class="sidebar-link">
+          <i class="bi bi-clipboard-check-fill"></i>
+          <span data-i18n="stat_assigned_desk">My Assigned</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_awaiting_info' %}" class="sidebar-link">
+          <i class="bi bi-hourglass-split"></i>
+          <span data-i18n="stat_awaiting_info">Awaiting Information</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_ai_assistance' %}" class="sidebar-link">
+          <i class="bi bi-robot" style="color: #A78BFA !important;"></i>
+          <span data-i18n="stat_ai_drafts">AI Assistance</span>
+          <span class="badge rounded-pill ms-auto" style="background-color: #8B5CF6; color: white; font-size: 0.65rem;">Copilot</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'agronomist_resolved_queries' %}" class="sidebar-link">
+          <i class="bi bi-check2-circle"></i>
+          <span data-i18n="stat_resolved_today">Resolved Questions</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=agronomist" class="sidebar-link active">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=agronomist" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+
+    {% elif role == 'admin' %}
+    <!-- Admin Sidebar Header -->
+    <div class="sidebar-header">
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(233, 196, 106, 0.2); color: #FDE047;">Platform Admin</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-speedometer2"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'admin_verify_agronomists' %}" class="sidebar-link">
+          <i class="bi bi-patch-check-fill"></i>
+          <span data-i18n="admin_stat_pending_verif">Verify Agronomists</span>
+          <span class="menu-badge badge-yellow">3</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'admin_knowledge_base' %}" class="sidebar-link">
+          <i class="bi bi-journal-bookmark-fill"></i>
+          <span data-i18n="admin_kb_title">Knowledge Base</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=admin" class="sidebar-link active">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=admin" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+
+    {% else %}
+    <!-- Farmer Sidebar Header -->
+    <div class="sidebar-header">
+      <a href="{% url 'farmer_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge">Farmer Portal</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'farmer_dashboard' %}" class="sidebar-link">
+          <i class="bi bi-grid-fill"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'submit_query' %}" class="sidebar-link">
+          <i class="bi bi-chat-dots-fill"></i>
+          <span data-i18n="nav_ask">Ask a Question</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_queries' %}" class="sidebar-link">
+          <i class="bi bi-journal-text"></i>
+          <span data-i18n="nav_queries">My Queries</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'my_farm' %}" class="sidebar-link">
+          <i class="bi bi-flower2"></i>
+          <span data-i18n="nav_farm">My Farm</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'crop_guide' %}" class="sidebar-link">
+          <i class="bi bi-book-fill"></i>
+          <span data-i18n="nav_crop_guide">Crop Guide</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=farmer" class="sidebar-link active">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'support' %}?role=farmer" class="sidebar-link">
+          <i class="bi bi-question-circle-fill"></i>
+          <span data-i18n="nav_support">Help & Support</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="sidebar-footer-brand">
+    {% if role == 'agronomist' %}
+      <div class="leaf-branch-art text-center mb-2">
+        <i class="bi bi-patch-check-fill text-success fs-3"></i>
+      </div>
+      <div class="sidebar-slogan text-center small text-white-50">
+        Dr. Sunita Deshmukh<br><span class="badge bg-success bg-opacity-25 text-white">Verified Specialist</span>
+      </div>
+    {% elif role == 'admin' %}
+      <div class="leaf-branch-art text-center mb-2">
+        <i class="bi bi-shield-check text-warning fs-3"></i>
+      </div>
+      <div class="sidebar-slogan text-center small text-white-50">
+        AgriMist National Node<br><span class="badge bg-warning bg-opacity-25 text-white">Full Security Access</span>
+      </div>
+    {% else %}
+      <div class="leaf-branch-art text-center mb-2">
+        <i class="bi bi-tree text-success opacity-50 fs-2"></i>
+      </div>
+      <div class="sidebar-slogan text-center small text-white-50">
+        Better crops,<br>brighter tomorrows.
+      </div>
+    {% endif %}
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; 
+      {% if role == 'agronomist' %}
+        <a href="{% url 'agronomist_dashboard' %}" class="text-decoration-none text-muted">Agronomist Workspace</a> &nbsp;/&nbsp; <strong>Profile & Credentials</strong>
+      {% elif role == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-muted">Administrator Console</a> &nbsp;/&nbsp; <strong>Security & Profile</strong>
+      {% else %}
+        <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none text-muted">Farmer Portal</a> &nbsp;/&nbsp; <strong>Profile & Farm Settings</strong>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="navbar-right d-flex align-items-center gap-2">
+    <!-- Quick Return Button to Role Dashboard -->
+    <a href="{% url dashboard_url %}" class="btn btn-sm btn-agri-primary rounded-pill px-3 py-1.5 shadow-sm">
+      <i class="bi bi-arrow-left me-1"></i> Return to {{ dashboard_name }}
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <!-- Authenticated Account Status Banner -->
+  <div class="agri-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-sm border-0" style="background: linear-gradient(135deg, #F8FAF5 0%, #E8F5E9 100%);">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-person-bounding-box text-success fs-5"></i>
+      <span class="fw-bold small text-dark">Account Profile:</span>
+      <span class="badge {{ profile.badge_bg }} px-2 py-1">{{ profile.role_badge }}</span>
+      <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="bi bi-patch-check-fill me-1"></i>Verified & Active</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 text-muted small">
+      <i class="bi bi-envelope-check-fill text-success"></i> {{ profile.email }}
+    </div>
+  </div>
+
+  <!-- Profile Hero Banner Card -->
+  <div class="agri-card p-4 mb-4 shadow-sm border-0 position-relative overflow-hidden">
+    <div class="position-absolute end-0 top-0 h-100 opacity-10 d-none d-md-block pe-4" style="pointer-events: none;">
+      {% if role == 'agronomist' %}
+        <i class="bi bi-award" style="font-size: 8rem; color: #1B4332;"></i>
+      {% elif role == 'admin' %}
+        <i class="bi bi-shield-lock" style="font-size: 8rem; color: #E9C46A;"></i>
+      {% else %}
+        <i class="bi bi-flower1" style="font-size: 8rem; color: #2D6A4F;"></i>
+      {% endif %}
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-4 position-relative">
+      <div class="d-flex align-items-center gap-3">
+        <div class="user-avatar-circle shadow-sm" style="width: 76px; height: 76px; font-size: 2rem; background-color: var(--color-light-sage); color: var(--color-forest-green); border: 3px solid var(--color-leaf-green);">
+          {{ profile.avatar_initials }}
+        </div>
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h2 class="h4 fw-bold mb-0 text-dark">{{ profile.name }}</h2>
+            <span class="badge {{ profile.badge_bg }}">{{ profile.role_badge }}</span>
+            {% if role == 'agronomist' %}
+              <span class="badge bg-success bg-opacity-25 text-success border border-success"><i class="bi bi-patch-check-fill me-1"></i>ICAR Verified</span>
+            {% endif %}
+          </div>
+          <p class="text-muted small mb-0">
+            <i class="bi bi-geo-alt-fill text-success"></i> {{ profile.district }}, {{ profile.state }} &bull; {{ profile.role_label }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Prominent Direct Return Action -->
+      <div>
+        <a href="{% url dashboard_url %}" class="btn btn-agri-primary px-4 py-2 rounded-pill shadow-sm">
+          <i class="bi bi-grid-fill me-1"></i> Go to {{ dashboard_name }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Form -->
+  <form method="POST" action="{% url 'profile' %}?role={{ role }}">
+    {% csrf_token %}
+    <input type="hidden" name="role" value="{{ role }}">
+    <div class="row g-4">
+      <!-- Left Column: Personal & Contact Information -->
+      <div class="col-lg-7">
+        <div class="agri-card p-4 mb-4 shadow-sm border-0">
+          <h5 class="fw-bold mb-3" style="color: var(--color-forest-green);">
+            <i class="bi bi-person-lines-fill text-success me-2"></i> Personal & Professional Details
+          </h5>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name <span class="required-star">*</span></label>
+              <input type="text" name="full_name" class="form-control" value="{{ profile.name }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Official Email <span class="required-star">*</span></label>
+              <input type="email" name="email" class="form-control" value="{{ profile.email }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact Number <span class="required-star">*</span></label>
+              <input type="tel" name="phone" class="form-control" value="{{ profile.phone }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Active Role</label>
+              <input type="text" class="form-control bg-light" value="{{ profile.role_label }}" readonly>
+            </div>
+          </div>
+        </div>
+
+        <div class="agri-card p-4 mb-4 shadow-sm border-0">
+          <h5 class="fw-bold mb-3" style="color: var(--color-forest-green);">
+            <i class="bi bi-geo-alt-fill text-success me-2"></i> Official Location & Headquarters
+          </h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">State <span class="required-star">*</span></label>
+              <input type="text" name="state" class="form-control" value="{{ profile.state }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">District <span class="required-star">*</span></label>
+              <input type="text" name="district" class="form-control" value="{{ profile.district }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Taluka / Tehsil / Campus</label>
+              <input type="text" name="taluka" class="form-control" value="{{ profile.taluka }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Pincode</label>
+              <input type="text" name="pincode" class="form-control" value="{{ profile.pincode }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Premises Address</label>
+              <input type="text" name="village" class="form-control" value="{{ profile.village }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="agri-card p-4 shadow-sm border-0">
+          <h5 class="fw-bold mb-3" style="color: var(--color-forest-green);">
+            <i class="bi bi-translate text-success me-2"></i> Language & Notification Preferences
+          </h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Preferred Advisory Language</label>
+              <select name="language" class="form-select">
+                <option value="en" selected>English</option>
+                <option value="hi">Hindi (हिंदी)</option>
+                <option value="gu">Gujarati (ગુજરાતી)</option>
+                <option value="mr">Marathi (मराठी)</option>
+                <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+                <option value="te">Telugu (తెలుగు)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Real-Time Notification Delivery</label>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" id="smsNotif" checked>
+                <label class="form-check-label small" for="smsNotif">SMS & WhatsApp Alerts</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Role-Specific Credentials or Farm Profile -->
+      <div class="col-lg-5">
+        {% if role == 'agronomist' %}
+        <!-- Agronomist Credentials Card -->
+        <div class="agri-card p-4 mb-4 shadow-sm border-0">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--color-forest-green);">
+              <i class="bi bi-award-fill text-primary me-2"></i> Expert Accreditation
+            </h5>
+            <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i>Verified</span>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">Academic Qualification</label>
+            <input type="text" class="form-control bg-light" value="{{ profile.qualification }}" readonly>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">Diagnostic Specialization</label>
+            <textarea class="form-control bg-light" rows="2" readonly>{{ profile.specialization }}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">Affiliated Organization / Extension</label>
+            <input type="text" class="form-control bg-light" value="{{ profile.organization }}" readonly>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small text-muted mb-1">ICAR Registration</label>
+              <input type="text" class="form-control bg-light font-monospace small" value="{{ profile.registration_no }}" readonly>
+            </div>
+            <div class="col-6">
+              <label class="form-label small text-muted mb-1">Experience</label>
+              <input type="text" class="form-control bg-light" value="{{ profile.experience }}" readonly>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">AI Copilot Integration</label>
+            <div class="p-2.5 rounded-3 bg-light border d-flex align-items-center gap-2">
+              <i class="bi bi-robot text-purple fs-5"></i>
+              <div class="small">
+                <strong>{{ profile.ai_status }}</strong>
+                <div class="text-muted" style="font-size: 0.75rem;">Automated prescription draft generator enabled</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-agri-primary w-100 py-2.5 mb-2 shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i> Save Agronomist Profile
+          </button>
+
+          <a href="{% url 'agronomist_dashboard' %}" class="btn btn-outline-success w-100 py-2">
+            <i class="bi bi-arrow-return-left me-1"></i> Back to Agronomist Dashboard
+          </a>
+        </div>
+
+        {% elif role == 'admin' %}
+        <!-- Admin Privilege Card -->
+        <div class="agri-card p-4 mb-4 shadow-sm border-0">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--color-forest-green);">
+              <i class="bi bi-shield-check text-warning me-2"></i> Security Privileges
+            </h5>
+            <span class="badge bg-warning text-dark"><i class="bi bi-shield-fill me-1"></i>Superuser</span>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">Administrator Clearance</label>
+            <input type="text" class="form-control bg-light" value="{{ profile.access_level }}" readonly>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">Managed Privileges</label>
+            <textarea class="form-control bg-light" rows="2" readonly>{{ profile.privileges }}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted mb-1">Two-Factor Authentication</label>
+            <input type="text" class="form-control bg-light text-success fw-bold" value="{{ profile.two_factor }}" readonly>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small text-muted mb-1">Active Network Coverage</label>
+            <input type="text" class="form-control bg-light" value="{{ profile.active_nodes }}" readonly>
+          </div>
+
+          <button type="submit" class="btn btn-agri-primary w-100 py-2.5 mb-2 shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i> Save Admin Settings
+          </button>
+
+          <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-warning text-dark w-100 py-2">
+            <i class="bi bi-arrow-return-left me-1"></i> Back to Admin Dashboard
+          </a>
+        </div>
+
+        {% else %}
+        <!-- Farmer Agricultural Details Card -->
+        <div class="agri-card p-4 mb-4 shadow-sm border-0">
+          <h5 class="fw-bold mb-3" style="color: var(--color-forest-green);">
+            <i class="bi bi-tree-fill text-success me-2"></i> Agricultural Farm Profile
+          </h5>
+          <div class="mb-3">
+            <label class="form-label">Farm / Plot Name</label>
+            <input type="text" name="farm_name" class="form-control" value="{{ profile.farm_name }}" placeholder="e.g. Shree Ram Krishi Farm">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Total Land Holding (Acres)</label>
+            <input type="number" name="land_size" class="form-control" value="{% if profile.land_size and profile.land_size != '0.0' and profile.land_size != '0.00' and profile.land_size != '0' %}{{ profile.land_size }}{% endif %}" step="0.5" placeholder="e.g. 5.0">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Primary Soil Type</label>
+            <select name="soil_type" class="form-select">
+              <option value="" {% if not profile.soil_type %}selected{% endif %}>-- Not Specified / Select Soil Type --</option>
+              <option value="Medium Black Soil (काली मिट्टी)" {% if 'black' in profile.soil_type|lower %}selected{% endif %}>Medium Black Soil (काली मिट्टी)</option>
+              <option value="Alluvial Soil (जलोढ़ मिट्टी)" {% if 'alluvial' in profile.soil_type|lower %}selected{% endif %}>Alluvial Soil (जलोढ़ मिट्टी)</option>
+              <option value="Red Loamy Soil (लाल दोमट)" {% if 'red' in profile.soil_type|lower %}selected{% endif %}>Red Loamy Soil (लाल दोमट)</option>
+              <option value="Sandy Loam (बलुई दोमट)" {% if 'sandy' in profile.soil_type|lower %}selected{% endif %}>Sandy Loam (बलुई दोमट)</option>
+              <option value="Clayey Soil (चिकनी मिट्टी)" {% if 'clay' in profile.soil_type|lower %}selected{% endif %}>Clayey Soil (चिकनी मिट्टी)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Irrigation Facility</label>
+            <select name="irrigation" class="form-select">
+              <option value="" {% if not profile.irrigation %}selected{% endif %}>-- Not Specified / Select Irrigation --</option>
+              <option value="Borewell & Drip Irrigation" {% if 'drip' in profile.irrigation|lower or 'borewell' in profile.irrigation|lower %}selected{% endif %}>Borewell & Drip Irrigation (ड्रिप)</option>
+              <option value="Canal Irrigation (नहर)" {% if 'canal' in profile.irrigation|lower %}selected{% endif %}>Canal Irrigation (नहर)</option>
+              <option value="Sprinkler System (फव्वारा)" {% if 'sprinkler' in profile.irrigation|lower %}selected{% endif %}>Sprinkler System (फव्वारा)</option>
+              <option value="Open Well / Pond (कुआं/तालाब)" {% if 'well' in profile.irrigation|lower or 'pond' in profile.irrigation|lower %}selected{% endif %}>Open Well / Pond (कुआं/तालाब)</option>
+              <option value="Rainfed Only (बारानी)" {% if 'rain' in profile.irrigation|lower %}selected{% endif %}>Rainfed Only (बारानी)</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Primary Crops Grown</label>
+            <input type="text" name="primary_crops" class="form-control" value="{{ profile.crops }}">
+          </div>
+
+          <button type="submit" class="btn btn-agri-primary w-100 py-2.5 mb-2 shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i> Save Farm Settings
+          </button>
+
+          <a href="{% url 'farmer_dashboard' %}" class="btn btn-outline-success w-100 py-2">
+            <i class="bi bi-arrow-return-left me-1"></i> Back to Farmer Dashboard
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="100%" height="100%">
+    <circle cx="40" cy="40" r="38" fill="#ECFDF5"/>
+    <!-- Small stunted sprout -->
+    <path d="M40 60 L40 40" stroke="#15803D" stroke-width="3"/>
+    <path d="M40 46 C32 42 30 34 38 34 C38 38 40 44 40 46 Z" fill="#22C55E"/>
+    <path d="M40 42 C48 38 50 30 42 30 C42 34 40 40 40 42 Z" fill="#4ADE80"/>
+    <!-- Measure ruler mark indicating small -->
+    <path d="M22 30 L22 60 M20 30 L24 30 M20 45 L24 45 M20 60 L24 60" stroke="#94A3B8" stroke-width="2"/>
+  </svg>

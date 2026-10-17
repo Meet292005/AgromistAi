@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify OTP - AgriMist | AI Agronomist Chatbot{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'login' %}" class="btn-switch"><i class="bi bi-box-arrow-in-right"></i> Back to Login</a>
+{% endblock %}
+
+{% block content %}
+<main class="login-wrapper-split">
+  <!-- Left Hero Pane -->
+  <div class="login-hero-pane">
+    <div class="login-hero-overlay"></div>
+    <div class="login-hero-content">
+      <div class="d-flex align-items-center justify-content-between mb-5">
+        <a href="{% url 'index' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+          <div class="brand-leaf-icon"><i class="bi bi-flower1"></i></div>
+          <div>
+            <span class="brand-name-light">AgriMist</span>
+            <span class="brand-sub-light d-block">AI Agronomist Chatbot</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="hero-text-block mb-4">
+        <h1 class="hero-headline">Two-Step Security</h1>
+        <p class="hero-subtext">
+          Protecting farmer identity and scientific credentials with secure, instantaneous verification codes.
+        </p>
+      </div>
+
+      <div class="value-capsules-list">
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble"><i class="bi bi-shield-lock-fill"></i></div>
+          <span>Direct Email Verification</span>
+        </div>
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble"><i class="bi bi-clock-history"></i></div>
+          <span>10-Minute Expiring Code</span>
+        </div>
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble"><i class="bi bi-check2-circle"></i></div>
+          <span>Instant Account Activation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Form Pane -->
+  <div class="login-form-pane">
+    <div class="login-card-container">
+      <div class="login-card-header mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: rgba(45, 106, 79, 0.1); color: #2D6A4F;">
+          <i class="bi bi-envelope-check-fill fs-2"></i>
+        </div>
+        <h2 class="login-heading">Enter Verification Code</h2>
+        <p class="login-subheading mb-1">
+          A 6-digit verification code was sent to:
+        </p>
+        <span class="badge bg-light text-dark border px-3 py-2 fs-6 fw-semibold">
+          <i class="bi bi-envelope me-1 text-success"></i> {{ pending_email|default:"your email" }}
+        </span>
+      </div>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- OTP Form -->
+      <form method="POST" action="{% url 'verify_otp' %}" id="otpForm" class="needs-validation" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-4">
+          <label for="otpCodeInput" class="form-label-custom text-center d-block mb-2">
+            6-Digit One-Time Password (OTP)
+          </label>
+          <div class="input-icon-group">
+            <span class="input-icon"><i class="bi bi-key-fill text-success"></i></span>
+            <input 
+              type="text" 
+              class="form-control form-control-custom text-center fw-bold fs-3" 
+              id="otpCodeInput" 
+              name="otp_code" 
+              placeholder="· · · · · ·" 
+              maxlength="6" 
+              pattern="[0-9]{6}" 
+              autocomplete="one-time-code"
+              style="letter-spacing: 12px; font-family: monospace;"
+              required 
+              autofocus
+            >
+          </div>
+          <div class="form-text text-center small text-muted mt-2">
+            <i class="bi bi-hourglass-split"></i> Code is valid for 10 minutes.
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-login-primary w-100 py-2.5 mb-3" id="btnVerifySubmit">
+          <i class="bi bi-check-circle-fill me-2"></i> Verify & Continue
+        </button>
+
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+          <a href="{% url 'resend_otp' %}" class="text-decoration-none small fw-semibold text-success">
+            <i class="bi bi-arrow-clockwise"></i> Resend Code
+          </a>
+          <a href="{% url 'login' %}" class="text-decoration-none small text-muted">
+            <i class="bi bi-arrow-left"></i> Back to Login
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

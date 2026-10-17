@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#52B788" />
+      <stop offset="100%" stop-color="#2D6A4F" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D8F3DC" />
+      <stop offset="100%" stop-color="#52B788" />
+    </linearGradient>
+  </defs>
+  <!-- Background Badge -->
+  <rect x="5" y="5" width="90" height="90" rx="24" fill="#1B4332" />
+  <!-- AI / Tech Rings -->
+  <circle cx="50" cy="50" r="34" fill="none" stroke="#52B788" stroke-width="2" stroke-dasharray="4 4" opacity="0.4" />
+  <!-- Main Sprout / Leaf -->
+  <path d="M50 20 C68 22 78 38 74 58 C70 78 50 82 50 82 C50 82 30 78 26 58 C22 38 32 22 50 20 Z" fill="url(#leafGrad)" />
+  <!-- Leaf Vein & AI Circuit Line -->
+  <path d="M50 82 L50 32" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M50 56 Q62 50 64 42" stroke="#D8F3DC" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d="M50 65 Q38 60 36 50" stroke="#D8F3DC" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d="M50 44 Q60 38 62 30" stroke="#D8F3DC" stroke-width="2" stroke-linecap="round" fill="none" />
+  <!-- Circuit Nodes (AI concept) -->
+  <circle cx="50" cy="30" r="3.5" fill="#FFFFFF" />
+  <circle cx="64" cy="42" r="3" fill="#D8F3DC" />
+  <circle cx="36" cy="50" r="3" fill="#D8F3DC" />
+  <circle cx="62" cy="30" r="2.5" fill="#D8F3DC" />
+</svg>

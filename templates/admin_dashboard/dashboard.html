@@ -1,0 +1,345 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Administrator Control Center - AgriMist{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'farmer_dashboard' %}" class="btn-switch"><i class="bi bi-person"></i> Farmer Portal</a>
+<a href="{% url 'agronomist_dashboard' %}" class="btn-switch"><i class="bi bi-award"></i> Agronomist Portal</a>
+{% endblock %}
+
+{% block sidebar %}
+<aside class="app-sidebar" id="appSidebar">
+  <div class="sidebar-top-group">
+    <div class="sidebar-header">
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-brand">
+        <div class="brand-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <div class="brand-title">AgriMist</div>
+          <span class="brand-badge" style="background: rgba(233, 196, 106, 0.2); color: #FDE047;">Platform Admin</span>
+        </div>
+      </a>
+      <button class="btn-sidebar-close d-lg-none" id="sidebarCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-item">
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link active">
+          <i class="bi bi-speedometer2"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'admin_verify_agronomists' %}" class="sidebar-link">
+          <i class="bi bi-patch-check-fill"></i>
+          <span data-i18n="admin_stat_pending_verif">Verify Agronomists</span>
+          <span class="menu-badge badge-yellow">{{ pending_verifications|default:3 }}</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'admin_knowledge_base' %}" class="sidebar-link">
+          <i class="bi bi-journal-bookmark-fill"></i>
+          <span data-i18n="admin_kb_title">Knowledge Base</span>
+        </a>
+      </li>
+      <li class="sidebar-item">
+        <a href="{% url 'profile' %}?role=admin" class="sidebar-link">
+          <i class="bi bi-person-fill"></i>
+          <span data-i18n="nav_profile">Profile</span>
+        </a>
+      </li>
+      <li class="sidebar-item mt-3 pt-2 border-top border-white border-opacity-10">
+        <a href="{% url 'logout' %}" class="sidebar-link text-white-50">
+          <i class="bi bi-box-arrow-right"></i>
+          <span data-i18n="nav_logout">Logout</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer-brand">
+    <div class="leaf-branch-art text-center mb-2">
+      <i class="bi bi-shield-check text-warning fs-3"></i>
+    </div>
+    <div class="sidebar-slogan text-center small text-white-50">
+      AgriMist National Node<br><span class="badge bg-warning bg-opacity-25 text-white">Full Security Access</span>
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block navbar %}
+<header class="app-navbar">
+  <div class="navbar-left">
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="page-breadcrumb">
+      AgriMist &nbsp;/&nbsp; <strong data-i18n="badge_admin_console">Administrator Console</strong>
+    </div>
+  </div>
+  <div class="navbar-right d-flex align-items-center gap-2 flex-wrap">
+    <a href="{% url 'admin_verify_agronomists' %}" class="btn btn-sm btn-agri-primary d-none d-sm-inline-flex align-items-center">
+      <i class="bi bi-patch-check me-1"></i> <span data-i18n="admin_stat_pending_verif">Verify Agronomists</span>
+    </a>
+
+    <!-- App Download / Install Pill -->
+    <button type="button" class="btn btn-sm btn-outline-success text-dark rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1 bg-white border shadow-sm" data-pwa-install title="Download AgriMist Web App">
+      <i class="bi bi-download text-success"></i>
+      <span class="small fw-semibold d-none d-sm-inline" data-i18n="installApp">Install App</span>
+    </button>
+
+    <!-- Language Selector Pill -->
+    <div class="dropdown">
+      <button class="btn-lang-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-globe2"></i>
+        <span class="current-lang-name" id="navLangText">English</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="en">English</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="hi">हिंदी (Hindi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="gu">ગુજરાતી (Gujarati)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="mr">मराठी (Marathi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="pa">ਪੰਜਾਬੀ (Punjabi)</a></li>
+        <li><a class="dropdown-item lang-menu-item" href="#" data-set-lang="te">తెలుగు (Telugu)</a></li>
+      </ul>
+    </div>
+
+    <a href="{% url 'profile' %}?role=admin" class="nav-user-pill text-decoration-none" title="Admin Profile">
+      <div class="nav-avatar-circle" style="background-color: var(--color-golden-yellow); color: #1B4332;">SA</div>
+      <div class="d-none d-md-block text-start">
+        <span class="nav-user-name d-block">Admin</span>
+        <span class="nav-user-role d-block" data-i18n="role_admin">Platform</span>
+      </div>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--color-forest-green);" data-i18n="admin_dash_title">Platform Governance & Monitoring</h1>
+      <p class="text-muted small mb-0" data-i18n="admin_dash_sub">System metrics, certified agronomist onboarding, and agricultural resolution quality.</p>
+    </div>
+  </div>
+
+  <!-- Admin 5 Metric Cards matching PRD -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl">
+      <div class="stat-card h-100">
+        <div>
+          <div class="stat-title" data-i18n="admin_stat_farmers">Total Farmers</div>
+          <div class="stat-value text-success">{{ total_farmers|default:'24,580' }}</div>
+        </div>
+        <div class="stat-icon-wrapper icon-leaf"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl">
+      <div class="stat-card h-100">
+        <div>
+          <div class="stat-title" data-i18n="admin_stat_agronomists">Total Agronomists</div>
+          <div class="stat-value text-primary">{{ total_agronomists|default:'382' }}</div>
+        </div>
+        <div class="stat-icon-wrapper icon-blue"><i class="bi bi-award-fill"></i></div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl">
+      <div class="stat-card h-100">
+        <div>
+          <div class="stat-title" data-i18n="admin_stat_pending_verif">Pending Verifications</div>
+          <div class="stat-value text-warning">{{ pending_verifications|default:3 }}</div>
+        </div>
+        <div class="stat-icon-wrapper icon-yellow"><i class="bi bi-shield-exclamation"></i></div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl">
+      <div class="stat-card h-100">
+        <div>
+          <div class="stat-title" data-i18n="admin_stat_total_cases">Total Queries</div>
+          <div class="stat-value text-dark">{{ total_queries|default:'18,920' }}</div>
+        </div>
+        <div class="stat-icon-wrapper icon-forest"><i class="bi bi-chat-left-dots-fill"></i></div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl">
+      <div class="stat-card h-100">
+        <div>
+          <div class="stat-title" data-i18n="admin_stat_resolution_rate">Resolved Rate</div>
+          <div class="stat-value text-success">{{ resolved_rate|default:'98.4' }}%</div>
+        </div>
+        <div class="stat-icon-wrapper icon-leaf"><i class="bi bi-check2-circle"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Agronomist Applications -->
+  <div class="agri-card mb-4">
+    <div class="agri-card-header d-flex justify-content-between align-items-center">
+      <div>
+        <h2 class="section-title-bold mb-0" data-i18n="admin_verif_queue_title">Pending Agronomist Verification Requests</h2>
+        <small class="text-muted">Applications pending university qualification authentication</small>
+      </div>
+      <a href="{% url 'admin_verify_agronomists' %}" class="btn btn-sm btn-outline-success" data-i18n="link_view_all">Manage All</a>
+    </div>
+
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th data-i18n="admin_col_name">Applicant</th>
+            <th data-i18n="admin_col_degree">Qualification & University</th>
+            <th>Specialization</th>
+            <th>Location</th>
+            <th data-i18n="admin_col_docs">Document</th>
+            <th class="text-end" data-i18n="admin_col_actions">Verification Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for agro in agronomists %}
+          <tr>
+            <td>
+              <strong class="text-dark d-block">{{ agro.name }}</strong>
+              <small class="text-muted">{{ agro.email }}</small>
+            </td>
+            <td>
+              <span class="small fw-semibold text-dark">{{ agro.qualification }}</span>
+              <small class="text-muted d-block">{{ agro.organization }}</small>
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ agro.specialization }}</span></td>
+            <td><small class="text-muted">{{ agro.location }}</small></td>
+            <td>
+              <a href="#" class="text-primary text-decoration-none small" onclick="alert('Viewing verified credential document: {{ agro.certificate_doc }}'); return false;">
+                <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Preview PDF
+              </a>
+            </td>
+            <td class="text-end">
+              <form method="POST" action="{% url 'admin_verify_agronomists' %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="agro_id" value="{{ agro.id }}">
+                <button type="submit" name="action" value="approve" class="btn btn-sm btn-success px-2.5 py-1" data-i18n="btn_approve">
+                  <i class="bi bi-check-lg"></i> Approve
+                </button>
+                <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger px-2.5 py-1" onclick="return confirm('Are you sure you want to reject this applicant?');" data-i18n="btn_reject">
+                  <i class="bi bi-x-lg"></i> Reject
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Active Query Governance & Reassignment Control -->
+  <div class="agri-card mb-4">
+    <div class="agri-card-header d-flex justify-content-between align-items-center">
+      <div>
+        <h2 class="section-title-bold mb-0">Farmer Consultations & Case Assignment Controls</h2>
+        <small class="text-muted">Monitor query lifecycle statuses, review escalations, and reassign cases between specialists</small>
+      </div>
+      <span class="badge bg-light text-dark border">{{ recent_queries|length }} Active Cases</span>
+    </div>
+
+    <div class="agri-table-wrapper border-0">
+      <table class="agri-table">
+        <thead>
+          <tr>
+            <th>Query ID & Title</th>
+            <th>Crop</th>
+            <th>Assigned Specialist</th>
+            <th>Status</th>
+            <th>Submission Date</th>
+            <th class="text-end">Administrative Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in recent_queries %}
+          <tr>
+            <td>
+              <strong class="text-dark d-block">#{{ q.id }}: {{ q.title|truncatechars:45 }}</strong>
+              <small class="text-muted">Farmer: {{ q.farmer_display|default:q.farmer|default:"Farmer" }}</small>
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ q.crop }}</span></td>
+            <td>
+              <strong class="text-dark small d-block">{{ q.agronomist }}</strong>
+              <small class="text-muted">{{ q.assignment_mode|default:"Pool"|title }}</small>
+            </td>
+            <td>
+              <span class="badge {% if q.status_slug == 'resolved' %}bg-success{% elif q.status_slug == 'pending' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                {{ q.status }}
+              </span>
+            </td>
+            <td><small class="text-muted">{{ q.date }}</small></td>
+            <td class="text-end">
+              <div class="d-inline-flex align-items-center gap-1">
+                <a href="{% url 'query_review' pk=q.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" title="View Case Review Workspace">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2.5" data-bs-toggle="modal" data-bs-target="#reassignModal{{ q.pk }}" title="Reassign Query to Another Specialist">
+                  <i class="bi bi-arrow-left-right me-1"></i> Reassign
+                </button>
+              </div>
+
+              <!-- Reassignment Modal for Query -->
+              <div class="modal fade text-start" id="reassignModal{{ q.pk }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header border-bottom">
+                      <h5 class="modal-title fw-bold text-dark">
+                        <i class="bi bi-arrow-left-right text-primary me-2"></i> Reassign Case #{{ q.id }}
+                      </h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form method="POST" action="{% url 'admin_reassign_query' %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="query_id" value="{{ q.pk }}">
+                      <div class="modal-body">
+                        <p class="small text-muted mb-3">
+                          Current Specialist: <strong>{{ q.agronomist }}</strong><br>
+                          Crop & Symptom: <strong>{{ q.crop }} &bull; {{ q.title|truncatechars:40 }}</strong>
+                        </p>
+                        <div class="mb-3">
+                          <label class="form-label-custom">Select Target Verified Agronomist <span class="required-star">*</span></label>
+                          <select name="agronomist_id" class="form-select form-control-custom" required>
+                            <option value="">-- Choose Specialist --</option>
+                            {% for agro in all_verified_agronomists %}
+                            <option value="{{ agro.id }}">Dr. {{ agro.user.get_full_name|default:agro.user.username }} ({{ agro.specialization }})</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label-custom">Reason for Transfer / Reassignment</label>
+                          <input type="text" name="reason" class="form-control form-control-custom" placeholder="e.g. Workload balancing / Crop specialization match">
+                        </div>
+                      </div>
+                      <div class="modal-footer border-top bg-light">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold">
+                          <i class="bi bi-check2-circle me-1"></i> Confirm Reassignment
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted small">No active consultations in database queue.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

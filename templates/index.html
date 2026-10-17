@@ -1,0 +1,860 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AgriMist — AI Agronomist Chatbot & Smart Agricultural Advisory Platform{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'login' %}" class="btn-switch"><i class="bi bi-box-arrow-in-right"></i> <span data-i18n="nav_login">Login</span></a>
+<a href="{% url 'farmer_dashboard' %}" class="btn-switch"><i class="bi bi-person"></i> <span data-i18n="nav_farmer_portal">Farmer Portal</span></a>
+<a href="{% url 'agronomist_dashboard' %}" class="btn-switch"><i class="bi bi-award"></i> <span data-i18n="nav_agronomist_portal">Agronomist</span></a>
+<a href="{% url 'admin_dashboard' %}" class="btn-switch"><i class="bi bi-shield-lock"></i> <span data-i18n="nav_admin_portal">Admin</span></a>
+{% endblock %}
+
+{% block content %}
+<style>
+  /* Home Page Specific Modern Styles */
+  .home-hero {
+    background: linear-gradient(145deg, #122E22 0%, #1B4332 55%, #2D6A4F 100%);
+    color: #FFFFFF;
+    padding: 4.5rem 1.5rem 3.5rem;
+    border-radius: 0 0 32px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(82, 183, 136, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .ticker-wrap {
+    background: #0E241B;
+    color: #D8F3DC;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    overflow: hidden;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sim-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid rgba(45, 106, 79, 0.15);
+    box-shadow: 0 12px 36px rgba(27, 67, 50, 0.08);
+    overflow: hidden;
+    transition: all 0.25s ease;
+  }
+  .sim-sample-pill {
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .sim-sample-pill:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-leaf-green);
+  }
+  .sim-sample-pill.active {
+    border-color: var(--color-primary-green);
+    background-color: var(--color-light-sage) !important;
+  }
+  .scanner-scanline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #52B788;
+    box-shadow: 0 0 12px #52B788;
+    animation: scanAnim 2.2s infinite ease-in-out;
+  }
+  @keyframes scanAnim {
+    0% { top: 0%; opacity: 0.8; }
+    50% { top: 96%; opacity: 1; }
+    100% { top: 0%; opacity: 0.8; }
+  }
+  .feature-step-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid rgba(45, 106, 79, 0.1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    padding: 2rem 1.5rem;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .feature-step-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(27, 67, 50, 0.1);
+    border-color: var(--color-leaf-green);
+  }
+  .step-num-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: var(--color-light-sage);
+    color: var(--color-forest-green);
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+  .crop-advisory-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid rgba(45, 106, 79, 0.12);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s ease;
+  }
+  .crop-advisory-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(27, 67, 50, 0.1);
+  }
+  .crop-advisory-img {
+    height: 140px;
+    background: #F4F7F2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .testimonial-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 1.75rem;
+    border: 1px solid rgba(45, 106, 79, 0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+</style>
+
+<!-- Live APMC Mandi Ticker Bar & Emergency Notice -->
+<div class="ticker-wrap d-flex align-items-center justify-content-between">
+  <div class="d-flex align-items-center gap-3">
+    <span class="badge bg-success text-white py-1 px-2 fw-semibold" style="font-size: 0.72rem;">LIVE MANDI</span>
+    <span class="small d-none d-md-inline text-light">Cotton: ₹7,250/qtl (Rajkot) &bull; Wheat: ₹2,420/qtl (Khanna) &bull; Tomato: ₹1,850/crate (Nashik) &bull; Paddy Basmati: ₹3,950/qtl (Karnal)</span>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <i class="bi bi-telephone-fill text-warning" style="font-size: 0.75rem;"></i>
+    <span class="small text-white-50">Kisan Call Center:</span>
+    <a href="tel:18001801551" class="text-warning fw-bold text-decoration-none small">1800-180-1551 (Toll-Free)</a>
+  </div>
+</div>
+
+<!-- Hero Section with Real Agricultural Value Proposition -->
+<header class="home-hero text-center">
+  <div class="container" style="max-width: 980px;">
+    <!-- Aligned Badge -->
+    <div class="d-inline-flex align-items-center gap-2 mb-3 bg-white bg-opacity-10 px-3 py-1.5 rounded-pill shadow-sm">
+      <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist Logo" width="26" height="26">
+      <span class="small fw-semibold text-white" data-i18n="brand_badge">Government & ICAR Aligned AI Agronomist Platform</span>
+    </div>
+
+    <!-- Main Heading -->
+    <h1 class="display-5 fw-extrabold mb-3 text-white" data-i18n="hero_title">
+      Your Personal AI Crop Doctor & University Agronomist
+    </h1>
+
+    <!-- Subtitle / Value Proposition -->
+    <p class="lead text-light mb-4 mx-auto" style="color: #D8F3DC !important; max-width: 820px;" data-i18n="hero_desc">
+      Instant AI disease detection from plant photos, backed by certified agricultural university scientists. Available 24x7 in your regional language with offline PWA support.
+    </p>
+    
+    <!-- Primary Action Buttons -->
+    <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+      <a href="{% url 'submit_query' %}" class="btn btn-agri-accent px-4 py-2.5 shadow fw-bold rounded-pill">
+        <i class="bi bi-camera-fill me-1"></i> <span data-i18n="btn_diagnose_now">Diagnose My Crop Now</span>
+      </a>
+      <a href="#cropDoctorSimulator" class="btn btn-outline-light px-4 py-2.5 fw-semibold rounded-pill">
+        <i class="bi bi-cpu-fill me-1"></i> <span data-i18n="btn_try_simulator">Try Interactive Simulator</span>
+      </a>
+      <!-- PWA Install Action Button (Prominent) -->
+      <button type="button" class="btn btn-warning px-4 py-2.5 fw-bold rounded-pill shadow-sm d-inline-flex align-items-center gap-2" id="btnPwaHeroInstall" data-pwa-install>
+        <i class="bi bi-download"></i> <span data-i18n="installApp">Install App on Device</span>
+      </button>
+    </div>
+
+    <!-- Live Telemetry Badges -->
+    <div class="row g-2 justify-content-center pt-3">
+      <div class="col-6 col-sm-3">
+        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 backdrop-blur">
+          <div class="h4 fw-bold mb-0 text-white" data-i18n="stat_farmers_count">24,500+</div>
+          <div class="small text-white-50" style="font-size: 0.78rem;" data-i18n="stat_farmers_label">Farmers Connected</div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-3">
+        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 backdrop-blur">
+          <div class="h4 fw-bold mb-0 text-white" data-i18n="stat_agronomists_count">380+</div>
+          <div class="small text-white-50" style="font-size: 0.78rem;" data-i18n="stat_agronomists_label">Certified Agronomists</div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-3">
+        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 backdrop-blur">
+          <div class="h4 fw-bold mb-0 text-white" data-i18n="stat_diagnoses_count">18,400+</div>
+          <div class="small text-white-50" style="font-size: 0.78rem;" data-i18n="stat_diagnoses_label">Crops Diagnosed</div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-3">
+        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 backdrop-blur">
+          <div class="h4 fw-bold mb-0 text-white" data-i18n="stat_languages_count">6 Languages</div>
+          <div class="small text-white-50" style="font-size: 0.78rem;" data-i18n="stat_languages_label">Supported Across India</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container py-5" style="max-width: 1140px;">
+
+  <!-- SECTION 1: LIVE INTERACTIVE AI CROP DOCTOR SIMULATOR -->
+  <section class="mb-5 pb-2" id="cropDoctorSimulator">
+    <div class="text-center mb-4">
+      <span class="badge bg-light-sage text-success px-3 py-1.5 rounded-pill fw-semibold small mb-2" data-i18n="sim_badge">
+        Interactive AI Symptom Scanner
+      </span>
+      <h2 class="h3 fw-bold text-dark mb-2" data-i18n="sim_title">
+        Test Real-Time Crop Disease Scanner
+      </h2>
+      <p class="text-muted small mx-auto" style="max-width: 720px;" data-i18n="sim_desc">
+        Click on any infected crop sample below to watch AgriMist's AI Computer Vision model detect symptoms and formulate verified IPM prescriptions in real time.
+      </p>
+    </div>
+
+    <!-- Simulator Container Card -->
+    <div class="sim-card p-4 p-md-5">
+      <!-- 4 Sample Crop Selectors -->
+      <div class="row g-2 mb-4 justify-content-center">
+        <div class="col-6 col-md-3">
+          <div class="sim-sample-pill active p-2.5 rounded-3 text-center bg-light" data-sim-crop="tomato">
+            <img src="{% static 'images/crop-tomato.svg' %}" alt="Tomato" width="32" height="32" class="mb-1">
+            <div class="fw-bold small text-dark" data-i18n="sim_sample_tomato">Tomato — Early Blight</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sim-sample-pill p-2.5 rounded-3 text-center bg-light" data-sim-crop="cotton">
+            <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton" width="32" height="32" class="mb-1">
+            <div class="fw-bold small text-dark" data-i18n="sim_sample_cotton">Bt-Cotton — Whitefly</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sim-sample-pill p-2.5 rounded-3 text-center bg-light" data-sim-crop="wheat">
+            <img src="{% static 'images/crop-wheat.svg' %}" alt="Wheat" width="32" height="32" class="mb-1">
+            <div class="fw-bold small text-dark" data-i18n="sim_sample_wheat">Wheat — Zinc Chlorosis</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="sim-sample-pill p-2.5 rounded-3 text-center bg-light" data-sim-crop="rice">
+            <img src="{% static 'images/crop-rice.svg' %}" alt="Rice" width="32" height="32" class="mb-1">
+            <div class="fw-bold small text-dark" data-i18n="sim_sample_rice">Paddy Rice — Stem Borer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Diagnosis Output Preview Area -->
+      <div class="row g-4 align-items-center">
+        <!-- Visual Specimen Preview with Animated Radar Scanner Line -->
+        <div class="col-md-5 text-center">
+          <div class="position-relative d-inline-block rounded-4 overflow-hidden border shadow-sm p-2 bg-white" style="width: 100%; max-width: 320px;">
+            <div class="scanner-scanline" id="simScanline"></div>
+            <img src="{% static 'images/tomato-diseased.svg' %}" alt="Specimen Scan" class="img-fluid rounded-3" id="simSpecimenImg" style="height: 220px; object-fit: contain; width: 100%;">
+            <div class="position-absolute bottom-0 start-0 end-0 p-2 bg-dark bg-opacity-75 text-white small" id="simScanningTag">
+              <i class="bi bi-cpu text-success me-1"></i> <span data-i18n="sim_status_analyzing">Analyzing foliage lesions & regional weather...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostic Prescription Result Card -->
+        <div class="col-md-7">
+          <div class="p-3.5 rounded-3 bg-light border">
+            <!-- Confidence Meter -->
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-muted fw-semibold" data-i18n="sim_confidence_label">Diagnostic Confidence</span>
+              <span class="badge bg-success fw-bold" id="simConfidenceBadge">96.4% Match</span>
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+              <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" id="simConfidenceBar" style="width: 96.4%;"></div>
+            </div>
+
+            <!-- Pathogen Details -->
+            <div class="mb-3">
+              <span class="small text-muted d-block" data-i18n="sim_pathogen_label">Identified Pathogen / Cause</span>
+              <h4 class="h5 fw-bold text-dark mb-1" id="simDiseaseTitle">Early Blight (Alternaria solani)</h4>
+              <p class="small text-muted mb-0" id="simSymptomsDesc">
+                Concentric dark brown target-like rings with yellow halo on mature tomato leaves. Elevated humidity and leaf wetness detected in regional forecast.
+              </p>
+            </div>
+
+            <!-- Agronomist Treatment Protocol -->
+            <div class="p-3 rounded-3 bg-white border border-success border-opacity-25 mb-3">
+              <span class="small text-success fw-bold d-block mb-1" data-i18n="sim_prescription_label">
+                <i class="bi bi-shield-check me-1"></i> Recommended Prescription & Spray Schedule
+              </span>
+              <p class="small text-dark mb-0 fw-medium" id="simPrescriptionText">
+                Spray Mancozeb 75% WP @ 2.5g/L water immediately. Follow with Azoxystrobin 18.2% + Difenoconazole 11.4% SC @ 1ml/L after 7 days. Avoid overhead irrigation.
+              </p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span class="small text-muted" data-i18n="sim_expert_verified">
+                <i class="bi bi-patch-check-fill text-primary me-1"></i> Verified by Dr. Sunita Deshmukh (Ph.D. AAU Anand)
+              </span>
+              <a href="{% url 'submit_query' %}" class="btn btn-sm btn-agri-primary rounded-pill px-3 py-1.5 fw-bold">
+                <i class="bi bi-arrow-right-circle me-1"></i> <span data-i18n="btn_submit_query">Ask a Question</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: HOW AGRIMIST WORKS (3 STEPS) -->
+  <section class="mb-5 pb-2">
+    <div class="text-center mb-4">
+      <span class="badge bg-light-sage text-success px-3 py-1.5 rounded-pill fw-semibold small mb-2" data-i18n="steps_badge">
+        Simple Workflow
+      </span>
+      <h2 class="h3 fw-bold text-dark mb-2" data-i18n="steps_title">
+        How AgriMist Works in 3 Simple Steps
+      </h2>
+      <p class="text-muted small mx-auto" style="max-width: 680px;" data-i18n="steps_desc">
+        Designed specifically for Indian farmers of all digital literacy levels, ensuring fast, scientifically sound answers.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Step 1 -->
+      <div class="col-md-4">
+        <div class="feature-step-card text-center text-md-start">
+          <div class="step-num-badge mx-auto mx-md-0" data-i18n="step1_num">01</div>
+          <h5 class="fw-bold mb-2 text-dark" data-i18n="step1_title">Snap or Describe Symptoms</h5>
+          <p class="small text-muted mb-0" data-i18n="step1_desc">
+            Take a photo of diseased leaves, fruits, or stems with your mobile phone camera or speak your symptoms in your mother tongue.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="col-md-4">
+        <div class="feature-step-card text-center text-md-start">
+          <div class="step-num-badge mx-auto mx-md-0" data-i18n="step2_num">02</div>
+          <h5 class="fw-bold mb-2 text-dark" data-i18n="step2_title">Instant AI Diagnostic Analysis</h5>
+          <p class="small text-muted mb-0" data-i18n="step2_desc">
+            AgriVision Computer Vision & BioLLM cross-reference 500+ crop pathologies, soil patterns, and local weather within 3 seconds.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="col-md-4">
+        <div class="feature-step-card text-center text-md-start">
+          <div class="step-num-badge mx-auto mx-md-0" data-i18n="step3_num">03</div>
+          <h5 class="fw-bold mb-2 text-dark" data-i18n="step3_title">Certified Agronomist Prescription</h5>
+          <p class="small text-muted mb-0" data-i18n="step3_desc">
+            Verified scientists from State Agricultural Universities review the draft and dispatch an actionable, safe prescription directly to your phone.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: ROLE-BASED PORTAL DEMO ENTRY CARDS -->
+  <section class="mb-5 pb-2">
+    <div class="text-center mb-4">
+      <span class="badge bg-light-sage text-success px-3 py-1.5 rounded-pill fw-semibold small mb-2" data-i18n="portals_badge">
+        Explore Ecosystem
+      </span>
+      <h2 class="h3 fw-bold text-dark mb-2" data-i18n="portals_title">
+        Unified Agricultural Stakeholder Platform
+      </h2>
+      <p class="text-muted small mx-auto" style="max-width: 680px;" data-i18n="portals_desc">
+        AgriMist connects the entire farming continuum: from field cultivators to diagnostic laboratories and state agricultural extension departments.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Portal 1: Farmer -->
+      <div class="col-md-4">
+        <div class="agri-card p-4 h-100 d-flex flex-column justify-content-between border-top border-success border-4">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div class="rounded-circle p-2 bg-success bg-opacity-10 text-success fs-4">
+                <i class="bi bi-flower1"></i>
+              </div>
+              <h5 class="fw-bold mb-0 text-dark" data-i18n="portal_farmer_title">Farmer Portal</h5>
+            </div>
+            <p class="small text-muted mb-3" data-i18n="portal_farmer_desc">
+              Ask crop questions, track live status timelines, maintain crop inventory, and listen to voice advisory.
+            </p>
+            <ul class="list-unstyled small text-muted mb-4">
+              <li><i class="bi bi-check2 text-success me-1"></i> 3-step animated query submission</li>
+              <li><i class="bi bi-check2 text-success me-1"></i> Live diagnostic timeline tracker</li>
+              <li><i class="bi bi-check2 text-success me-1"></i> Voice narrator for all languages</li>
+            </ul>
+          </div>
+          <a href="{% url 'farmer_dashboard' %}" class="btn btn-agri-primary w-100 py-2 fw-semibold">
+            <span data-i18n="portal_farmer_btn">Enter Farmer Portal</span> <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Portal 2: Agronomist -->
+      <div class="col-md-4">
+        <div class="agri-card p-4 h-100 d-flex flex-column justify-content-between border-top border-primary border-4">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div class="rounded-circle p-2 bg-primary bg-opacity-10 text-primary fs-4">
+                <i class="bi bi-award-fill"></i>
+              </div>
+              <h5 class="fw-bold mb-0 text-dark" data-i18n="portal_agronomist_title">Agronomist Portal</h5>
+            </div>
+            <p class="small text-muted mb-3" data-i18n="portal_agronomist_desc">
+              Diagnostic review workspace, AI draft copilot, symptom scanner telemetry, and high-priority triage queues.
+            </p>
+            <ul class="list-unstyled small text-muted mb-4">
+              <li><i class="bi bi-check2 text-primary me-1"></i> AI Symptom Scanner Copilot</li>
+              <li><i class="bi bi-check2 text-primary me-1"></i> ICAR SOP & Chemical dosimeter</li>
+              <li><i class="bi bi-check2 text-primary me-1"></i> One-click case claiming & resolution</li>
+            </ul>
+          </div>
+          <a href="{% url 'agronomist_dashboard' %}" class="btn btn-outline-primary w-100 py-2 fw-semibold">
+            <span data-i18n="portal_agronomist_btn">Enter Agronomist Desk (Dr. Sunita)</span> <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Portal 3: Admin -->
+      <div class="col-md-4">
+        <div class="agri-card p-4 h-100 d-flex flex-column justify-content-between border-top border-warning border-4">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div class="rounded-circle p-2 bg-warning bg-opacity-10 text-warning fs-4">
+                <i class="bi bi-shield-lock-fill"></i>
+              </div>
+              <h5 class="fw-bold mb-0 text-dark" data-i18n="portal_admin_title">Administrator Console</h5>
+            </div>
+            <p class="small text-muted mb-3" data-i18n="portal_admin_desc">
+              University credential verification, knowledge base management, disease outbreak tracking, and system statistics.
+            </p>
+            <ul class="list-unstyled small text-muted mb-4">
+              <li><i class="bi bi-check2 text-warning me-1"></i> Agronomist degree verification</li>
+              <li><i class="bi bi-check2 text-warning me-1"></i> Statewide resolution KPIs</li>
+              <li><i class="bi bi-check2 text-warning me-1"></i> Scientific advisory SOP publishing</li>
+            </ul>
+          </div>
+          <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-warning text-dark w-100 py-2 fw-semibold">
+            <span data-i18n="portal_admin_btn">Enter Admin Console</span> <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: MAJOR CROPS & SEASONAL ADVISORIES -->
+  <section class="mb-5 pb-2">
+    <div class="text-center mb-4">
+      <span class="badge bg-light-sage text-success px-3 py-1.5 rounded-pill fw-semibold small mb-2" data-i18n="crops_badge">
+        Crop Protection Guides
+      </span>
+      <h2 class="h3 fw-bold text-dark mb-2" data-i18n="crops_title">
+        Supported Major Crops & Seasonal Advisories
+      </h2>
+      <p class="text-muted small mx-auto" style="max-width: 680px;" data-i18n="crops_desc">
+        Integrated Pest Management (IPM) protocols, fertilizer schedules, and disease management tailored for India's Kharif and Rabi cycles.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Crop 1: Cotton -->
+      <div class="col-md-6 col-lg-3">
+        <div class="crop-advisory-card">
+          <div class="crop-advisory-img">
+            <img src="{% static 'images/crop-cotton.svg' %}" alt="Cotton" width="64" height="64">
+          </div>
+          <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0 text-dark" data-i18n="crop_cotton_name">Cotton (Bt-II)</h6>
+                <span class="badge bg-success" style="font-size: 0.65rem;">Kharif</span>
+              </div>
+              <p class="small text-muted mb-2" data-i18n="crop_cotton_season" style="font-size: 0.75rem;">Kharif Season &bull; Maharashtra & Gujarat</p>
+              <p class="small text-secondary mb-3" data-i18n="crop_cotton_tip" style="font-size: 0.8rem;">
+                High whitefly alert: Install yellow sticky traps (15/acre). Spray Diafenthiuron 50% WP @ 20g/pump if ETL exceeds 6-8 adults/leaf.
+              </p>
+            </div>
+            <a href="{% url 'crop_guide' %}" class="btn btn-sm btn-outline-success w-100">View Cotton Protocol</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crop 2: Tomato -->
+      <div class="col-md-6 col-lg-3">
+        <div class="crop-advisory-card">
+          <div class="crop-advisory-img">
+            <img src="{% static 'images/crop-tomato.svg' %}" alt="Tomato" width="64" height="64">
+          </div>
+          <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0 text-dark" data-i18n="crop_tomato_name">Tomato (Abhinav)</h6>
+                <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">All Season</span>
+              </div>
+              <p class="small text-muted mb-2" data-i18n="crop_tomato_season" style="font-size: 0.75rem;">All Season &bull; Karnataka, MH, Gujarat</p>
+              <p class="small text-secondary mb-3" data-i18n="crop_tomato_tip" style="font-size: 0.8rem;">
+                Prevent early blight with prophylactic Mancozeb 75% WP @ 2.5g/L. Avoid overhead sprinkler irrigation during flowering.
+              </p>
+            </div>
+            <a href="{% url 'crop_guide' %}" class="btn btn-sm btn-outline-success w-100">View Tomato Protocol</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crop 3: Wheat -->
+      <div class="col-md-6 col-lg-3">
+        <div class="crop-advisory-card">
+          <div class="crop-advisory-img">
+            <img src="{% static 'images/crop-wheat.svg' %}" alt="Wheat" width="64" height="64">
+          </div>
+          <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0 text-dark" data-i18n="crop_wheat_name">Wheat (GW 496)</h6>
+                <span class="badge bg-primary" style="font-size: 0.65rem;">Rabi</span>
+              </div>
+              <p class="small text-muted mb-2" data-i18n="crop_wheat_season" style="font-size: 0.75rem;">Rabi Season &bull; Punjab, Haryana, MP</p>
+              <p class="small text-secondary mb-3" data-i18n="crop_wheat_tip" style="font-size: 0.8rem;">
+                Check for zinc chlorosis on young leaves. Apply foliar spray of Chelated Zinc EDTA 12% @ 1g/L with 0.5% Urea.
+              </p>
+            </div>
+            <a href="{% url 'crop_guide' %}" class="btn btn-sm btn-outline-success w-100">View Wheat Protocol</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crop 4: Rice -->
+      <div class="col-md-6 col-lg-3">
+        <div class="crop-advisory-card">
+          <div class="crop-advisory-img">
+            <img src="{% static 'images/crop-rice.svg' %}" alt="Rice" width="64" height="64">
+          </div>
+          <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0 text-dark" data-i18n="crop_rice_name">Paddy Rice (Basmati)</h6>
+                <span class="badge bg-success" style="font-size: 0.65rem;">Kharif</span>
+              </div>
+              <p class="small text-muted mb-2" data-i18n="crop_rice_season" style="font-size: 0.75rem;">Kharif Season &bull; Punjab, UP, Bengal</p>
+              <p class="small text-secondary mb-3" data-i18n="crop_rice_tip" style="font-size: 0.8rem;">
+                Scout for stem borer dead hearts. Broadcast Cartap Hydrochloride 4G @ 7-8 kg/acre during early tillering.
+              </p>
+            </div>
+            <a href="{% url 'crop_guide' %}" class="btn btn-sm btn-outline-success w-100">View Rice Protocol</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: REAL FARMER TESTIMONIALS -->
+  <section class="mb-5 pb-2">
+    <div class="text-center mb-4">
+      <span class="badge bg-light-sage text-success px-3 py-1.5 rounded-pill fw-semibold small mb-2" data-i18n="testimonials_badge">
+        Farmer Stories
+      </span>
+      <h2 class="h3 fw-bold text-dark mb-2" data-i18n="testimonials_title">
+        Trusted by Farmers Across India
+      </h2>
+      <p class="text-muted small mx-auto" style="max-width: 680px;" data-i18n="testimonials_desc">
+        Real stories from Indian growers who protected their crops and boosted yields with AgriMist.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Testimonial 1 -->
+      <div class="col-md-4">
+        <div class="testimonial-card">
+          <div>
+            <div class="text-warning mb-2 fs-5">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="small text-dark fst-italic mb-3" data-i18n="testi1_quote">
+              "AgriMist detected early blight on my tomato crop within seconds. Dr. Sunita's verified spray schedule saved 4 acres of harvest worth ₹1.8 Lakhs!"
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2 pt-2 border-top">
+            <div class="rounded-circle bg-success text-white fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">DP</div>
+            <div>
+              <strong class="d-block text-dark small" data-i18n="testi1_author">Dineshbhai Patel</strong>
+              <span class="text-muted" style="font-size: 0.72rem;" data-i18n="testi1_location">Anand District, Gujarat (Tomato & Tobacco Farmer)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="col-md-4">
+        <div class="testimonial-card">
+          <div>
+            <div class="text-warning mb-2 fs-5">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="small text-dark fst-italic mb-3" data-i18n="testi2_quote">
+              "The voice advisory in Marathi is a blessing for older farmers. I didn't have to travel 35 km to the taluka agri office; my cotton was diagnosed right from my field."
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2 pt-2 border-top">
+            <div class="rounded-circle bg-success text-white fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">SP</div>
+            <div>
+              <strong class="d-block text-dark small" data-i18n="testi2_author">Santosh Patil</strong>
+              <span class="text-muted" style="font-size: 0.72rem;" data-i18n="testi2_location">Niphad, Nashik, Maharashtra (Cotton & Soybean Grower)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="col-md-4">
+        <div class="testimonial-card">
+          <div>
+            <div class="text-warning mb-2 fs-5">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="small text-dark fst-italic mb-3" data-i18n="testi3_quote">
+              "When yellowing showed on my wheat crop, AgriMist quickly identified zinc deficiency instead of expensive nitrogen loss. My crop turned healthy green in 5 days."
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2 pt-2 border-top">
+            <div class="rounded-circle bg-success text-white fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">GS</div>
+            <div>
+              <strong class="d-block text-dark small" data-i18n="testi3_author">Gurpreet Singh</strong>
+              <span class="text-muted" style="font-size: 0.72rem;" data-i18n="testi3_location">Khanna, Ludhiana, Punjab (Wheat & Paddy Cultivator)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: PWA OFFLINE BANNER & HELPLINE -->
+  <section class="mb-5">
+    <div class="agri-card p-4 p-md-5 border-start border-success border-4" style="background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%); color: white;">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-2">
+            <i class="bi bi-phone me-1"></i> Progressive Web App (PWA)
+          </span>
+          <h3 class="h4 fw-bold text-white mb-2" data-i18n="helpline_title">
+            Have an Urgent Crop Emergency? We Are Here.
+          </h3>
+          <p class="text-light small mb-3 opacity-90" data-i18n="helpline_desc">
+            Connect with government agri-call centers, district KVKs, or chat with our verified AI agronomist. Install AgriMist for 1-tap offline field diagnosis.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="tel:18001801551" class="btn btn-warning fw-bold px-3 py-2 rounded-pill shadow-sm">
+              <i class="bi bi-telephone-fill me-1"></i> <span data-i18n="btn_call_kisan">Call Kisan Helpline (Toll-Free 1800-180-1551)</span>
+            </a>
+            <button type="button" class="btn btn-outline-light px-3 py-2 rounded-pill fw-medium" data-pwa-install>
+              <i class="bi bi-download me-1"></i> <span data-i18n="installApp">Install App on Phone</span>
+            </button>
+            <a href="{% url 'offline' %}" class="btn btn-outline-light px-3 py-2 rounded-pill fw-medium">
+              <i class="bi bi-wifi-off me-1"></i> Test Offline Mode
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+          <img src="{% static 'images/farmer-mobile.svg' %}" alt="PWA on Mobile" style="max-height: 160px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));">
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Footer with Language Selector & Accreditations -->
+<footer class="bg-white border-top py-4">
+  <div class="container" style="max-width: 1140px;">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-6 text-center text-md-start">
+        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+          <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist" width="28" height="28">
+          <strong class="fs-5 text-dark" data-i18n="brand_name">AgriMist</strong>
+          <span class="badge bg-light-sage text-success" style="font-size: 0.7rem;">PWA v2.0</span>
+        </div>
+        <p class="small text-muted mb-0">
+          Empowering Indian farmers through Artificial Intelligence and Certified Agronomy Extension.
+        </p>
+      </div>
+
+      <div class="col-md-6 text-center text-md-end">
+        <div class="d-flex justify-content-center justify-content-md-end flex-wrap gap-3 small mb-2">
+          <a href="{% url 'farmer_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_farmer_portal">Farmer Portal</a>
+          <a href="{% url 'agronomist_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_agronomist_portal">Agronomist Desk</a>
+          <a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-muted" data-i18n="nav_admin_portal">Admin Console</a>
+          <a href="{% url 'support' %}" class="text-decoration-none text-muted" data-i18n="nav_support">Help & Support</a>
+        </div>
+        <span class="small text-muted">&copy; {% now "Y" %} AgriMist Platform. Built for Indian Agriculture.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Interactive Crop Doctor Simulator Client Logic -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const simCrops = {
+      tomato: {
+        img: "{% static 'images/tomato-diseased.svg' %}",
+        confidence: "96.4%",
+        confidenceWidth: "96.4%",
+        disease: {
+          en: "Early Blight (Alternaria solani)",
+          hi: "अगेती झुलसा रोग (अल्टरनेरिया सोलेनी)",
+          mr: "लवकर येणारा करपा रोग (अल्टरनेरिया सोलेनी)",
+          gu: "આગોતરો સુકારો રોગ (અલ્ટરનેરિયા સોલેની)"
+        },
+        desc: {
+          en: "Concentric dark brown target-like rings with chlorotic halo on mature tomato leaves. Elevated humidity and leaf wetness detected in regional forecast.",
+          hi: "टमाटर की पत्तियों पर गहरे भूरे गोल छल्लेदार धब्बे। क्षेत्रीय मौसम में उच्च आर्द्रता और ओस की उपस्थिति देखी गई।",
+          mr: "पानांवर गडद तपकिरी वर्तुळाकार ठिपके. स्थानिक हवामानात जास्त आर्द्रता असल्याने रोगाचा प्रादुर्भाव वाढण्याची शक्यता.",
+          gu: "ટામેટાના પાન પર ઘેરા બદામી ગોળ કુંડાળા જેવા ડાઘા. વાતાવરણમાં વધુ ભેજ હોવાથી રોગ ફેલાવાની શક્યતા."
+        },
+        prescription: {
+          en: "Spray Mancozeb 75% WP @ 2.5g/L water immediately. Follow with Azoxystrobin 18.2% + Difenoconazole 11.4% SC @ 1ml/L after 7 days. Avoid overhead sprinkler irrigation.",
+          hi: "तत्काल मैनकोजेब 75% डब्ल्यूपी @ 2.5 ग्राम प्रति लीटर पानी का छिड़काव करें। 7 दिन बाद एज़ोक्सीस्ट्रोबिन 18.2% + डिफेनोकोनाज़ोल @ 1 मिली प्रति लीटर छिड़कें।",
+          mr: "त्वरित मॅन्कोझेब ७५% डब्ल्यूपी @ २.५ ग्रॅम प्रति लिटर पाणी फवारावे. ७ दिवसांनंतर अझॉक्सीस्ट्रॉबिन + डायफेनोकोनॅझोल @ १ मिली प्रति लिटर फवारावे.",
+          gu: "તરત જ મેન્કોઝેબ ૭૫% ડબલ્યુપી @ ૨.૫ ગ્રામ પ્રતિ લિટર પાણીમાં છાંટો. ૭ દિવસ પછી એઝોક્સિસ્ટ્રોબિન + ડિફેનોકોનાઝોલ @ ૧ મિલી પ્રતિ લિટર છાંટવું."
+        }
+      },
+      cotton: {
+        img: "{% static 'images/crop-cotton.svg' %}",
+        confidence: "94.2%",
+        confidenceWidth: "94.2%",
+        disease: {
+          en: "Whitefly Infestation & Leaf Curl Virus Threat (Bemisia tabaci)",
+          hi: "सफेद मक्खी का प्रकोप व पत्ती मरोड़ रोग (बेमिसिया टैबासी)",
+          mr: "पांढरी माशी व चुरडा-मुरडा विषाणू प्रादुर्भाव (बेमिसिया टॅबॅसी)",
+          gu: "સફેદ માખી અને પાન કુકડાવવાનો ઉપદ્રવ (બેમિસિયા ટેબાસી)"
+        },
+        desc: {
+          en: "Sticky honeydew secretions on under-leaf surface with upward leaf curling. Vector population exceeds Economic Threshold Level (ETL).",
+          hi: "पत्तियों की निचली सतह पर चिपचिपा स्राव और ऊपर की ओर पत्तियां मुड़ना। सफेद मक्खी की संख्या आर्थिक नुकसान स्तर से अधिक है।",
+          mr: "पानांच्या खालच्या बाजूला चिकट डिंक आणि पाने वरच्या बाजूने मुरडणे. किडीची संख्या आर्थिक नुकसान पातळीपेक्षा जास्त.",
+          gu: "પાનની નીચે ચીકણો પદાર્થ અને પાંદડા ઉપરની તરફ વળી જવા. જીવાતની સંખ્યા આર્થિક નુકસાનની સપાટી કરતાં વધુ છે."
+        },
+        prescription: {
+          en: "Install yellow sticky traps (15 per acre). Spray Diafenthiuron 50% WP @ 20g/15L pump or Pyriproxyfen 10% EC @ 25ml/pump during late afternoon.",
+          hi: "पीले चिपचिपे ट्रैप (15 प्रति एकड़) लगाएं। शाम के समय डायफेंथियूरॉन 50% डब्ल्यूपी @ 20 ग्राम प्रति 15 लीटर पंप का छिड़काव करें।",
+          mr: "पिवळे चिकट सापळे (१५ प्रति एकर) लावा. संध्याकाळी डायफेंथियुरॉन ५०% डब्ल्यूपी @ २० ग्रॅम प्रति पंप फवारावे.",
+          gu: "પીળા ચીકણા ટ્રેપ (૧૫ પ્રતિ એકર) લગાવો. સાંજના સમયે ડાયાફેન્થિયુરોન ૫૦% ડબલ્યુપી @ ૨૦ ગ્રામ પ્રતિ પંપ છાંટવું."
+        }
+      },
+      wheat: {
+        img: "{% static 'images/crop-wheat.svg' %}",
+        confidence: "91.8%",
+        confidenceWidth: "91.8%",
+        disease: {
+          en: "Zinc Micronutrient Chlorosis (Deficiency)",
+          hi: "जिंक सूक्ष्म पोषक तत्व की कमी (क्लोरोसिस)",
+          mr: "जस्त (झिंक) सूक्ष्म अन्नद्रव्याची कमतरता व पिवळेपणा",
+          gu: "ઝીંક લઘુ પોષકતત્વની ઉણપ અને પીળાશ"
+        },
+        desc: {
+          en: "Interveinal yellow-white bleaching on young central leaves during tillering stage. Soil test reflects alkaline pH causing poor zinc uptake.",
+          hi: "गेहूं के कल्ले फूटते समय नई पत्तियों की नसों के बीच सफेद-पीलापन। मिट्टी में क्षारीयता के कारण जिंक अवशोषण में बाधा।",
+          mr: "फुटवे फुटण्याच्या अवस्थेत कोवळ्या पानांवर नसांमधील पिवळेपणा. जमिनीतील क्षारांमुळे झिंक शोषणामध्ये अडथळा.",
+          gu: "ફૂટવાની અવસ્થામાં નવા પાંદડાની નસો વચ્ચે પીળાશ. જમીનમાં ક્ષારનું પ્રમાણ વધુ હોવાથી ઝીંક મળતું નથી."
+        },
+        prescription: {
+          en: "Foliar spray of Chelated Zinc (Zn-EDTA 12%) @ 1g/L water mixed with 0.5% Urea (5g/L). Repeat after 10 days if symptoms persist.",
+          hi: "चिलेटेड जिंक (ईडीटीए 12%) @ 1 ग्राम प्रति लीटर पानी में 0.5% यूरिया मिलाकर पर्णीय छिड़काव करें। 10 दिन बाद दोहराएं।",
+          mr: "चिलेटेड झिंक (१२%) @ १ ग्रॅम प्रति लिटर पाण्यात ०.५% युरिया मिसळून फवारावे. १० दिवसांनी पुन्हा फवारणी करावी.",
+          gu: "ચિલેટેડ ઝિંક (૧૨%) @ ૧ ગ્રામ પ્રતિ લિટર પાણીમાં ૦.૫% યુરિયા સાથે ભેળવી છંટકાવ કરવો. ૧૦ દિવસ બાદ પુનરાવર્તન કરવું."
+        }
+      },
+      rice: {
+        img: "{% static 'images/crop-rice.svg' %}",
+        confidence: "95.1%",
+        confidenceWidth: "95.1%",
+        disease: {
+          en: "Stem Borer Dead Heart Attack (Scirpophaga incertulas)",
+          hi: "धान का तना छेदक कीट — मृत गोभ (डेड हार्ट)",
+          mr: "भातावरील पिवळा खोडकिडा — सुकलेला गाभा (डेड हार्ट)",
+          gu: "ડાંગરની ગાભમારાની ઇયળ — ડેડ હાર્ટ ઉપદ્રવ"
+        },
+        desc: {
+          en: "Central tillers turning pale, drying up into characteristic 'dead hearts' with entrance bore holes visible near the basal node.",
+          hi: "केंद्रीय तने सूखकर पीले हो रहे हैं। तने के निचले हिस्से पर कीट के छेद और विष्ठा स्पष्ट दिखाई दे रही है।",
+          mr: "मध्यवर्ती फुटवे सुकतात आणि ओढल्यास सहज बाहेर येतात. खोडाच्या बुंध्याजवळ छिद्रे आढळली आहेत.",
+          gu: "વચ્ચેના ફૂટવા સુકાઈને પીળા પડી ગયા છે. થડના નીચેના ભાગમાં ઇયળના કાણાં સ્પષ્ટ દેખાય છે."
+        },
+        prescription: {
+          en: "Apply Cartap Hydrochloride 4G granules @ 7.5 kg/acre in standing water or spray Chlorantraniliprole 18.5% SC @ 60ml/acre in 200L water.",
+          hi: "खड़े पानी में करटाप हाइड्रोक्लोराइड 4जी दानेदार @ 7.5 किग्रा प्रति एकड़ बुरकें अथवा क्लोरेंट्रानिलिप्रोल 18.5% @ 60 मिली प्रति एकड़ छिड़कें।",
+          mr: "उभ्या पाण्यात कार्टाप हायड्रोक्लोराइड ४जी दाणेदार @ ७.५ किलो प्रति एकर टाकावे किंवा क्लोरँट्रानिलीप्रोल १८.५% @ ६० मिली फवारावे.",
+          gu: "ઊભા પાણીમાં કાર્ટાપ હાઇડ્રોક્લોરાઇડ ૪જી દાણાદાર @ ૭.૫ કિલો પ્રતિ એકર આપવી અથવા ક્લોરેન્ટ્રાનિલિપ્રોલ ૧૮.૫% @ ૬૦ મિલી છાંટવું."
+        }
+      }
+    };
+
+    let activeCropKey = 'tomato';
+
+    function renderSimulator(cropKey) {
+      activeCropKey = cropKey;
+      const data = simCrops[cropKey];
+      if (!data) return;
+
+      const lang = localStorage.getItem('agrimist_lang') || 'en';
+      const effLang = ['en', 'hi', 'mr', 'gu'].includes(lang) ? lang : 'en';
+
+      const scanline = document.getElementById('simScanline');
+      const specimenImg = document.getElementById('simSpecimenImg');
+      const confidenceBadge = document.getElementById('simConfidenceBadge');
+      const confidenceBar = document.getElementById('simConfidenceBar');
+      const diseaseTitle = document.getElementById('simDiseaseTitle');
+      const symptomsDesc = document.getElementById('simSymptomsDesc');
+      const prescriptionText = document.getElementById('simPrescriptionText');
+
+      if (specimenImg) specimenImg.src = data.img;
+      if (confidenceBadge) confidenceBadge.innerText = data.confidence + ' Match';
+      if (confidenceBar) {
+        confidenceBar.style.width = data.confidenceWidth;
+      }
+      if (diseaseTitle) diseaseTitle.innerText = data.disease[effLang] || data.disease.en;
+      if (symptomsDesc) symptomsDesc.innerText = data.desc[effLang] || data.desc.en;
+      if (prescriptionText) prescriptionText.innerText = data.prescription[effLang] || data.prescription.en;
+
+      // Update active state in pills
+      document.querySelectorAll('.sim-sample-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.getAttribute('data-sim-crop') === cropKey);
+      });
+    }
+
+    // Bind pill clicks
+    document.querySelectorAll('.sim-sample-pill').forEach(pill => {
+      pill.addEventListener('click', function() {
+        const crop = this.getAttribute('data-sim-crop');
+        renderSimulator(crop);
+      });
+    });
+
+    // Listen for global language changes to re-render simulator texts in the chosen language
+    window.addEventListener('agrimist:langchange', function(e) {
+      renderSimulator(activeCropKey);
+    });
+
+    // Initial render
+    renderSimulator('tomato');
+  });
+</script>
+{% endblock %}

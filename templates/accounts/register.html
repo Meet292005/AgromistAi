@@ -1,0 +1,445 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account - AgriMist | AI Agronomist Chatbot{% endblock %}
+
+{% block portal_links %}
+<a href="{% url 'login' %}" class="btn-switch"><i class="bi bi-box-arrow-in-right"></i> <span data-i18n="nav_login">Login</span></a>
+{% endblock %}
+
+{% block content %}
+<main class="login-wrapper-split">
+  <!-- Left Section: Agricultural Hero Graphic & Value Capsules -->
+  <div class="login-hero-pane">
+    <div class="login-hero-overlay"></div>
+    <div class="login-hero-content">
+      <!-- Brand Header -->
+      <div class="d-flex align-items-center justify-content-between mb-5">
+        <a href="{% url 'index' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+          <div class="brand-leaf-icon">
+            <i class="bi bi-flower1"></i>
+          </div>
+          <div>
+            <span class="brand-name-light">AgriMist</span>
+            <span class="brand-sub-light d-block" data-i18n="brand_subtitle">AI Agronomist Chatbot</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Hero Heading & Tagline -->
+      <div class="hero-text-block mb-4">
+        <h1 class="hero-headline" data-i18n="reg_hero_title">Join India's Smart Farming Network</h1>
+        <p class="hero-subtext" data-i18n="reg_hero_sub">
+          Connect with certified scientists, diagnose crop diseases early, and maximize your farm yield with intelligent advisory.
+        </p>
+      </div>
+
+      <!-- 4 Value Capsules matching Reference Mockup -->
+      <div class="value-capsules-list mb-4">
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-patch-check-fill"></i>
+          </div>
+          <span data-i18n="benefit_experts">Verified Agricultural Experts: University certified scientists.</span>
+        </div>
+
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-translate"></i>
+          </div>
+          <span data-i18n="benefit_multilingual">Multilingual Advisory: Available in your regional language.</span>
+        </div>
+
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-cpu-fill"></i>
+          </div>
+          <span data-i18n="benefit_ai_scan">Instant AI Diagnostics: 3-second disease scan for crops.</span>
+        </div>
+
+        <div class="value-capsule">
+          <div class="capsule-icon-bubble">
+            <i class="bi bi-journal-medical"></i>
+          </div>
+          <span data-i18n="benefit_crop_records">Digital Farm Records: Continuous history of all your fields.</span>
+        </div>
+      </div>
+
+      <!-- Trust Badge -->
+      <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-15 small text-light text-opacity-90">
+        <div class="d-flex align-items-center gap-2 fw-semibold text-warning mb-1">
+          <i class="bi bi-shield-check"></i>
+          <span>ICAR & National Agriculture Guidelines Aligned</span>
+        </div>
+        <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
+          Designed for Indian farmers with elder-friendly fonts, voice assistance, and offline support.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Section: Modern Registration Form Card -->
+  <div class="login-form-pane">
+    <div class="login-card-container register-card-wide shadow-sm">
+      
+      <!-- Welcome Heading -->
+      <div class="login-card-header mb-3 text-center text-sm-start">
+        <h2 class="login-heading" data-i18n="register_title">Create your Account</h2>
+        <p class="login-subheading" data-i18n="register_sub">Select your profile type to customize your workspace.</p>
+      </div>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Registration Form -->
+      <form method="POST" action="{% url 'register' %}" enctype="multipart/form-data" id="registerForm" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="role" id="selectedRegRole" value="farmer">
+
+        <!-- Role Choice Selector matching Login Style -->
+        <div class="mb-4">
+          <label class="form-label-custom d-block mb-2">I am registering as: <span class="text-danger">*</span></label>
+          <div class="role-select-box">
+            <!-- Farmer Option -->
+            <div class="role-tab-btn active" data-role-select="farmer" role="button" tabindex="0">
+              <div class="role-avatar-circle">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              <div class="role-name" data-i18n="role_farmer">Farmer</div>
+              <div class="role-desc">Seeking crop advice & diagnosis</div>
+            </div>
+
+            <!-- Agronomist Option -->
+            <div class="role-tab-btn agro-tab" data-role-select="agronomist" role="button" tabindex="0">
+              <div class="role-avatar-circle icon-agro">
+                <i class="bi bi-award-fill"></i>
+              </div>
+              <div class="role-name" data-i18n="role_agronomist">Agronomist</div>
+              <div class="role-desc">Certified specialist guiding farmers</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Basic User Information -->
+        <div class="row g-3 mb-3">
+          <!-- Full Name -->
+          <div class="col-sm-6">
+            <label for="regFullName" class="form-label-custom">
+              <span data-i18n="label_full_name">Full Name</span> <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <span class="input-icon"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control form-control-custom" id="regFullName" name="full_name" placeholder="e.g. Ramesh Chaudhary" data-i18n-placeholder="label_full_name" required>
+            </div>
+          </div>
+
+          <!-- Mobile Number -->
+          <div class="col-sm-6">
+            <label for="regMobile" class="form-label-custom">
+              <span data-i18n="label_mobile_num">Mobile Number</span> <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <span class="input-icon"><i class="bi bi-phone"></i></span>
+              <input type="tel" class="form-control form-control-custom" id="regMobile" name="mobile" placeholder="e.g. 9876543210" pattern="[0-9]{10}" data-i18n-placeholder="label_mobile_num" required>
+            </div>
+          </div>
+
+          <!-- Email Address -->
+          <div class="col-12">
+            <label for="regEmail" class="form-label-custom">
+              <span data-i18n="label_email_addr">Email Address</span> <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <span class="input-icon"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control form-control-custom" id="regEmail" name="email" placeholder="e.g. ramesh.chaudhary@example.com" data-i18n-placeholder="label_email_addr" required>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="col-sm-6">
+            <label for="regPassword" class="form-label-custom">
+              <span data-i18n="label_password">Password</span> <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <span class="input-icon"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control form-control-custom" id="regPassword" name="password" placeholder="Create password" required>
+              <button type="button" class="btn-password-toggle toggle-password" data-target="regPassword" title="Show or hide password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="col-sm-6">
+            <label for="regConfirmPassword" class="form-label-custom">
+              <span data-i18n="label_confirm_password">Confirm Password</span> <span class="text-danger">*</span>
+            </label>
+            <div class="input-icon-group">
+              <span class="input-icon"><i class="bi bi-shield-lock"></i></span>
+              <input type="password" class="form-control form-control-custom" id="regConfirmPassword" name="confirm_password" placeholder="Confirm password" required>
+              <button type="button" class="btn-password-toggle toggle-password" data-target="regConfirmPassword" title="Show or hide password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section A: Farmer Specific Dynamic Pane -->
+        <!-- Section A: Farmer Agricultural Profile (Required from Farmer) -->
+        <div class="role-dynamic-pane" id="farmerFieldsPane">
+          <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom text-success fw-bold">
+            <i class="bi bi-tree-fill fs-5"></i>
+            <span data-i18n="farmer_details_title">Agricultural Farm Profile (खेत व फसल का विवरण)</span>
+          </div>
+
+          <div class="row g-2">
+            <!-- Farm Name -->
+            <div class="col-sm-6">
+              <label for="farmerFarmName" class="form-label-custom small mb-1" data-i18n="label_farm_name">Farm / Plot Name</label>
+              <input type="text" name="farm_name" class="form-control form-control-custom" id="farmerFarmName" placeholder="e.g. Shree Ram Krishi Farm" data-i18n-placeholder="label_farm_name">
+            </div>
+
+            <!-- Total Landholding in Acres -->
+            <div class="col-sm-6">
+              <label for="farmerLandSize" class="form-label-custom small mb-1">
+                <span data-i18n="label_land_size">Total Landholding (Acres)</span>
+              </label>
+              <input type="number" step="0.5" min="0" name="total_land_acres" class="form-control form-control-custom" id="farmerLandSize" placeholder="e.g. 5.0 (Optional)" value="">
+            </div>
+
+            <!-- State -->
+            <div class="col-sm-6 mt-2">
+              <label for="farmerState" class="form-label-custom small mb-1">
+                <span data-i18n="label_state">State</span>
+              </label>
+              <select name="state" class="form-select form-control-custom" id="farmerState">
+                <option value="" selected>-- Select State (Optional) --</option>
+                <option value="Gujarat">Gujarat (ગુજરાત)</option>
+                <option value="Maharashtra">Maharashtra (महाराष्ट्र)</option>
+                <option value="Punjab">Punjab (ਪੰਜਾਬ)</option>
+                <option value="Haryana">Haryana (हरियाणा)</option>
+                <option value="Madhya Pradesh">Madhya Pradesh (मध्य प्रदेश)</option>
+                <option value="Uttar Pradesh">Uttar Pradesh (उत्तर प्रदेश)</option>
+                <option value="Rajasthan">Rajasthan (राजस्थान)</option>
+                <option value="Karnataka">Karnataka (ಕರ್ನಾಟಕ)</option>
+                <option value="Telangana">Telangana (తెలంగాణ)</option>
+                <option value="Andhra Pradesh">Andhra Pradesh (ఆంధ్రప్రదేశ్)</option>
+              </select>
+            </div>
+
+            <!-- District -->
+            <div class="col-sm-6 mt-2">
+              <label for="farmerDistrict" class="form-label-custom small mb-1">
+                <span data-i18n="label_district">District</span>
+              </label>
+              <input type="text" name="district" class="form-control form-control-custom" id="farmerDistrict" placeholder="e.g. Bhavnagar, Anand, Nashik (Optional)">
+            </div>
+
+            <!-- Primary Cultivated Crop -->
+            <div class="col-sm-6 mt-2">
+              <label for="farmerCrop" class="form-label-custom small mb-1">
+                <span data-i18n="crop_name_label">Primary Crop</span>
+              </label>
+              <select name="primary_crop" class="form-select form-control-custom" id="farmerCrop">
+                <option value="" selected>-- Select Primary Crop (Optional) --</option>
+                <option value="Tomato" data-i18n="crop_tomato">Tomato (टमाटर)</option>
+                <option value="Cotton" data-i18n="crop_cotton">Cotton (कपास / કપાસ)</option>
+                <option value="Wheat" data-i18n="crop_wheat">Wheat (गेहूं / ઘઉં)</option>
+                <option value="Rice" data-i18n="crop_rice">Paddy Rice (धान / ડાંગર)</option>
+                <option value="Sugarcane" data-i18n="crop_sugarcane">Sugarcane (गन्ना)</option>
+                <option value="Soybean">Soybean (सोयाबीन)</option>
+                <option value="Groundnut">Groundnut (मूंगफली / મગફળી)</option>
+                <option value="Chili">Chili (मिर्च / મરચાં)</option>
+                <option value="Onion">Onion (प्याज / ડુંગળી)</option>
+                <option value="Other" data-i18n="crop_other">Other Crop</option>
+              </select>
+            </div>
+
+            <!-- Soil Type -->
+            <div class="col-sm-6 mt-2">
+              <label for="farmerSoil" class="form-label-custom small mb-1" data-i18n="label_soil_type">Soil Type</label>
+              <select name="soil_type" class="form-select form-control-custom" id="farmerSoil">
+                <option value="" selected>-- Select Soil Type (Optional) --</option>
+                <option value="Medium Black Soil (काली मिट्टी)">Medium Black Soil (काली मिट्टी)</option>
+                <option value="Alluvial Soil (जलोढ़ मिट्टी)">Alluvial Soil (जलोढ़ मिट्टी)</option>
+                <option value="Red Loamy Soil (लाल दोमट मिट्टी)">Red Loamy Soil (लाल दोमट मिट्टी)</option>
+                <option value="Sandy Loam (बलुई दोमट)">Sandy Loam (बलुई दोमट)</option>
+                <option value="Clayey Soil (चिकनी मिट्टी)">Clayey Soil (चिकनी मिट्टी)</option>
+              </select>
+            </div>
+
+            <!-- Water / Irrigation Source -->
+            <div class="col-sm-6 mt-2">
+              <label for="farmerIrrigation" class="form-label-custom small mb-1" data-i18n="label_irrigation">Irrigation Facility</label>
+              <select name="irrigation_type" class="form-select form-control-custom" id="farmerIrrigation">
+                <option value="" selected>-- Select Irrigation Facility (Optional) --</option>
+                <option value="Borewell & Drip Irrigation">Borewell & Drip Irrigation (ड्रिप)</option>
+                <option value="Canal Irrigation (नहर)">Canal Irrigation (नहर)</option>
+                <option value="Sprinkler Irrigation (फव्वारा)">Sprinkler Irrigation (फव्वारा)</option>
+                <option value="Open Well / Pond (कुआं/तालाब)">Open Well / Pond (कुआं/तालाब)</option>
+                <option value="Rainfed (बारानी/वर्षा आधारित)">Rainfed (बारानी/वर्षा आधारित)</option>
+              </select>
+            </div>
+
+            <!-- Preferred Language -->
+            <div class="col-sm-6 mt-2">
+              <label for="farmerLanguage" class="form-label-custom small mb-1" data-i18n="label_preferred_language">Advisory Language</label>
+              <select name="preferred_language" class="form-select form-control-custom" id="farmerLanguage">
+                <option value="en">English</option>
+                <option value="hi" selected>हिंदी (Hindi)</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B: Agronomist Specific Dynamic Pane -->
+        <div class="role-dynamic-pane agro-pane" id="agronomistFieldsPane" style="display: none;">
+          <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom text-primary fw-bold">
+            <i class="bi bi-mortarboard-fill fs-5"></i>
+            <span data-i18n="agro_details_title">Professional Credentials & Verification</span>
+          </div>
+
+          <div class="alert alert-primary py-2 px-3 small rounded-3 mb-3 d-flex align-items-start gap-2 border-0" style="background: rgba(37, 99, 235, 0.1); color: #1D4ED8;">
+            <i class="bi bi-shield-check fs-5 flex-shrink-0"></i>
+            <span data-i18n="agro_verification_notice">Agronomist applications are verified by our team within 24 hours.</span>
+          </div>
+
+          <div class="row g-2">
+            <!-- Qualification -->
+            <div class="col-sm-6">
+              <label for="agroQualification" class="form-label-custom small mb-1" data-i18n="label_qualification">Highest Qualification</label>
+              <select name="qualification" class="form-select" id="agroQualification">
+                <option value="M.Sc. Agriculture" selected>M.Sc. Agriculture</option>
+                <option value="Ph.D. Agronomy">Ph.D. Agronomy / Plant Pathology</option>
+                <option value="B.Sc. Agriculture">B.Sc. Agriculture (Hons)</option>
+                <option value="M.Sc. Entomology">M.Sc. Entomology / IPM</option>
+              </select>
+            </div>
+
+            <!-- Specialization -->
+            <div class="col-sm-6">
+              <label for="agroSpecialization" class="form-label-custom small mb-1" data-i18n="label_specialization">Crop Specialization</label>
+              <input type="text" name="specialization" class="form-control" id="agroSpecialization" placeholder="e.g. Pest & Disease Pathology">
+            </div>
+
+            <!-- Experience -->
+            <div class="col-sm-6 mt-2">
+              <label for="agroExperience" class="form-label-custom small mb-1" data-i18n="label_experience">Experience (Years)</label>
+              <input type="number" name="experience_years" class="form-control" id="agroExperience" placeholder="e.g. 8" min="0" value="5">
+            </div>
+
+            <!-- University / Organization -->
+            <div class="col-sm-6 mt-2">
+              <label for="agroOrganization" class="form-label-custom small mb-1" data-i18n="label_organization">University / Institution</label>
+              <input type="text" name="organization" class="form-control" id="agroOrganization" placeholder="e.g. State Agricultural Univ">
+            </div>
+
+            <!-- Certificate Upload -->
+            <div class="col-12 mt-2">
+              <label for="agroCertificate" class="form-label-custom small mb-1" data-i18n="label_certificate">Upload Degree / Certificate (Optional)</label>
+              <input type="file" name="certificate" class="form-control" id="agroCertificate" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="mt-3 mb-3">
+          <button type="submit" class="btn btn-login-primary w-100" id="btnRegisterSubmit">
+            <span data-i18n="btn_create_account">Create Account & Get Started</span>
+            <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+        </div>
+
+        <!-- Already Registered Sign In Link -->
+        <div class="text-center">
+          <span class="text-muted small" data-i18n="already_have_account">Already have an account?</span>
+          <a href="{% url 'login' %}" class="link-create-account fw-bold ms-1" data-i18n="nav_login">Sign In here</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const roleButtons = document.querySelectorAll('[data-role-select]');
+  const selectedRoleInput = document.getElementById('selectedRegRole');
+  const farmerPane = document.getElementById('farmerFieldsPane');
+  const agronomistPane = document.getElementById('agronomistFieldsPane');
+
+  roleButtons.forEach(btn => {
+    btn.addEventListener('click', function () {
+      roleButtons.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+
+      const role = this.getAttribute('data-role-select');
+      selectedRoleInput.value = role;
+
+      if (role === 'agronomist') {
+        farmerPane.style.display = 'none';
+        agronomistPane.style.display = 'block';
+        agronomistPane.classList.add('fadeIn');
+      } else {
+        agronomistPane.style.display = 'none';
+        farmerPane.style.display = 'block';
+        farmerPane.classList.add('fadeIn');
+      }
+    });
+
+    // Keyboard accessibility: Enter or Space triggers selection
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.click();
+      }
+    });
+  });
+
+  // Password Visibility Toggles
+  document.querySelectorAll('.toggle-password').forEach(button => {
+    button.addEventListener('click', function () {
+      const targetId = this.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      const icon = this.querySelector('i');
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+      }
+    });
+  });
+
+  // Simple client-side password match validation
+  const regForm = document.getElementById('registerForm');
+  if (regForm) {
+    regForm.addEventListener('submit', function (e) {
+      const pass = document.getElementById('regPassword').value;
+      const confirmPass = document.getElementById('regConfirmPassword').value;
+      if (pass && confirmPass && pass !== confirmPass) {
+        e.preventDefault();
+        alert('Passwords do not match. Please verify your password.');
+        document.getElementById('regConfirmPassword').focus();
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
