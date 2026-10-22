@@ -2,20 +2,21 @@
   "name": "AgriMist — AI Agronomist & Farmer Platform",
   "short_name": "AgriMist",
   "description": "Smart farming for a better tomorrow. AI Agronomist Chatbot, expert crop diagnostics, and advisory platform.",
-  "id": "/",
-  "start_url": "/",
+  "id": "/?source=pwa",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": [
-    "window-controls-overlay",
     "standalone",
-    "minimal-ui"
+    "minimal-ui",
+    "window-controls-overlay"
   ],
   "orientation": "portrait-primary",
   "background_color": "#F8FAF5",
   "theme_color": "#1B4332",
   "lang": "en-US",
   "dir": "ltr",
+  "prefer_related_applications": false,
   "categories": [
     "agriculture",
     "education",
@@ -48,9 +49,16 @@
       "purpose": "maskable"
     },
     {
+      "src": "/static/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/static/images/agri-logo.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "shortcuts": [

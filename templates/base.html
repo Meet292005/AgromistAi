@@ -18,9 +18,13 @@
   <meta name="theme-color" content="#1B4332">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="AgriMist">
-  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+  <meta name="application-name" content="AgriMist">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+  <link rel="apple-touch-icon" sizes="192x192" href="{% static 'images/pwa-icon-192.png' %}">
+  <link rel="apple-touch-icon" sizes="512x512" href="{% static 'images/pwa-icon-512.png' %}">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
   <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
 
@@ -86,61 +90,133 @@
 
   <!-- Progressive Web App Install Guide Modal -->
   <div class="modal fade" id="pwaInstallModal" tabindex="-1" aria-labelledby="pwaInstallModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow-lg" style="border-radius: 24px; overflow: hidden;">
-        <div class="modal-header border-0 text-white p-4" style="background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);">
+        <div class="modal-header border-0 text-white p-3 p-sm-4" style="background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);">
           <div class="d-flex align-items-center gap-3">
-            <div class="bg-white p-2 rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-              <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist Logo" width="36" height="36">
+            <div class="bg-white p-2 rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+              <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist Logo" width="34" height="34">
             </div>
             <div>
               <h5 class="modal-title fw-bold mb-0 text-white" id="pwaInstallModalLabel" data-i18n="install_app_title">Install AgriMist App</h5>
-              <p class="small text-white-50 mb-0">Smart Farming & AI Diagnostics on your device</p>
+              <p class="small text-white-50 mb-0">Direct app install &bull; Android, iOS &amp; PC</p>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4 bg-white">
-          <div class="text-center mb-4">
-            <p class="text-muted small" data-i18n="install_app_desc">
-              Get instant 1-tap access on your home screen or desktop. Works offline in fields with weak internet!
-            </p>
-            <button type="button" class="btn btn-agri-primary px-4 py-2.5 rounded-pill shadow fw-bold w-100" id="btnModalTriggerNativePrompt">
-              <i class="bi bi-download me-2"></i> <span data-i18n="install_app_btn">Download / Install Now</span>
-            </button>
-          </div>
+        <div class="modal-body p-3 p-sm-4 bg-white">
+          <!-- Device Platform Tabs -->
+          <ul class="nav nav-pills pwa-platform-tab nav-fill gap-2 bg-light p-1 rounded-3 mb-3" id="pwaDeviceTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active small py-2 d-flex align-items-center justify-content-center gap-1" id="tab-btn-android" data-bs-toggle="pill" data-bs-target="#tab-pane-android" type="button" role="tab" aria-controls="tab-pane-android" aria-selected="true">
+                <i class="bi bi-android2 fs-6"></i> <span>Android</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link small py-2 d-flex align-items-center justify-content-center gap-1" id="tab-btn-ios" data-bs-toggle="pill" data-bs-target="#tab-pane-ios" type="button" role="tab" aria-controls="tab-pane-ios" aria-selected="false">
+                <i class="bi bi-apple fs-6"></i> <span>iPhone / iPad</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link small py-2 d-flex align-items-center justify-content-center gap-1" id="tab-btn-desktop" data-bs-toggle="pill" data-bs-target="#tab-pane-desktop" type="button" role="tab" aria-controls="tab-pane-desktop" aria-selected="false">
+                <i class="bi bi-laptop fs-6"></i> <span>PC / Laptop</span>
+              </button>
+            </li>
+          </ul>
 
-          <!-- Platform-specific Instructions Tabs / List -->
-          <h6 class="fw-bold small text-uppercase text-muted mb-3" style="letter-spacing: 0.5px;">How to Install on Your Device:</h6>
-          <div class="list-group list-group-flush border rounded-3 overflow-hidden">
-            <div class="list-group-item p-3 d-flex gap-3 align-items-start">
-              <div class="bg-light-sage text-success p-2 rounded-3 fs-5"><i class="bi bi-laptop"></i></div>
-              <div>
-                <strong class="d-block small text-dark">Chrome / Edge / Brave (Computer)</strong>
-                <span class="small text-muted">Click the <strong>Install</strong> icon (<i class="bi bi-laptop text-success"></i>) in your browser address bar (top-right), or open Menu (⋮) &rarr; <em>Install AgriMist</em>.</span>
+          <div class="tab-content" id="pwaDeviceTabContent">
+            <!-- Android Tab Pane -->
+            <div class="tab-pane fade show active" id="tab-pane-android" role="tabpanel" aria-labelledby="tab-btn-android">
+              <div class="text-center mb-3">
+                <button type="button" class="btn btn-agri-primary px-4 py-2.5 rounded-pill shadow fw-bold w-100" id="btnModalTriggerNativePrompt">
+                  <i class="bi bi-download me-2"></i> <span data-i18n="install_app_btn">Install App on Android</span>
+                </button>
+                <p class="text-muted small mt-2 mb-0">1-tap instant APK-less installation to your home screen.</p>
+              </div>
+
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="small fw-bold text-dark mb-2"><i class="bi bi-gear-wide-connected text-success me-1"></i> If install prompt doesn't open automatically:</div>
+                <div class="d-flex align-items-start gap-2 mb-2">
+                  <span class="pwa-step-number">1</span>
+                  <div class="small text-muted">Tap Chrome's <strong>three dots menu (<i class="bi bi-three-dots-vertical"></i>)</strong> at the top-right corner.</div>
+                </div>
+                <div class="d-flex align-items-start gap-2 mb-2">
+                  <span class="pwa-step-number">2</span>
+                  <div class="small text-muted">Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</div>
+                </div>
+                <div class="d-flex align-items-start gap-2">
+                  <span class="pwa-step-number">3</span>
+                  <div class="small text-muted">Tap <strong>"Install"</strong> to confirm. AgriMist will appear with your other apps!</div>
+                </div>
               </div>
             </div>
-            <div class="list-group-item p-3 d-flex gap-3 align-items-start">
-              <div class="bg-light-sage text-success p-2 rounded-3 fs-5"><i class="bi bi-android2"></i></div>
-              <div>
-                <strong class="d-block small text-dark">Android Phone (Google Chrome)</strong>
-                <span class="small text-muted">Tap the <strong>three dots (⋮)</strong> at top-right &rarr; Tap <strong>'Add to Home screen'</strong> or <strong>'Install app'</strong>.</span>
+
+            <!-- iOS (iPhone / iPad) Tab Pane -->
+            <div class="tab-pane fade" id="tab-pane-ios" role="tabpanel" aria-labelledby="tab-btn-ios">
+              <div class="ios-share-hint p-3 mb-3 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-2" style="width: 44px; height: 44px;">
+                  <i class="bi bi-box-arrow-up fs-5"></i>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">Install on iPhone &amp; iPad in 3 Taps</h6>
+                <p class="small text-muted mb-0">Apple requires adding to Home Screen directly through Safari:</p>
+              </div>
+
+              <div class="border rounded-3 p-3 bg-white shadow-sm mb-3">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                  <span class="pwa-step-number">1</span>
+                  <div>
+                    <div class="small fw-bold text-dark">Tap the Share Button</div>
+                    <div class="small text-muted">In Safari, tap the <strong>Share</strong> button (<i class="bi bi-box-arrow-up text-primary fw-bold"></i>) on the bottom toolbar (or top right on iPad).</div>
+                  </div>
+                </div>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                  <span class="pwa-step-number">2</span>
+                  <div>
+                    <div class="small fw-bold text-dark">Tap 'Add to Home Screen'</div>
+                    <div class="small text-muted">Scroll down in the action sheet and select <strong>"Add to Home Screen"</strong> (<i class="bi bi-plus-square text-success fw-bold"></i>).</div>
+                  </div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                  <span class="pwa-step-number">3</span>
+                  <div>
+                    <div class="small fw-bold text-dark">Tap 'Add' (Top-Right)</div>
+                    <div class="small text-muted">Confirm by tapping <strong>Add</strong>. AgriMist is now ready on your iOS Home Screen!</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-light p-2.5 rounded-3 small text-muted">
+                <i class="bi bi-info-circle text-primary me-1"></i> <strong>Using Chrome on iOS?</strong> Tap the Share icon in the top right address bar &rarr; select <em>Add to Home Screen</em>.
               </div>
             </div>
-            <div class="list-group-item p-3 d-flex gap-3 align-items-start">
-              <div class="bg-light-sage text-success p-2 rounded-3 fs-5"><i class="bi bi-apple"></i></div>
-              <div>
-                <strong class="d-block small text-dark">iPhone / iPad (Safari)</strong>
-                <span class="small text-muted">Tap the <strong>Share button</strong> (<i class="bi bi-box-arrow-up text-primary"></i>) at the bottom &rarr; Scroll and tap <strong>'Add to Home Screen'</strong>.</span>
+
+            <!-- Desktop Tab Pane -->
+            <div class="tab-pane fade" id="tab-pane-desktop" role="tabpanel" aria-labelledby="tab-btn-desktop">
+              <div class="text-center mb-3">
+                <button type="button" class="btn btn-agri-primary px-4 py-2.5 rounded-pill shadow fw-bold w-100" id="btnModalTriggerDesktopPrompt">
+                  <i class="bi bi-laptop me-2"></i> <span>Install AgriMist on PC / Mac</span>
+                </button>
+              </div>
+
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="small fw-bold text-dark mb-2"><i class="bi bi-browser-chrome text-primary me-1"></i> Browser Installation Steps:</div>
+                <div class="d-flex align-items-start gap-2 mb-2">
+                  <span class="pwa-step-number">1</span>
+                  <div class="small text-muted">Look at the right side of your browser address bar and click the <strong>Install (<i class="bi bi-download text-success"></i>)</strong> icon.</div>
+                </div>
+                <div class="d-flex align-items-start gap-2">
+                  <span class="pwa-step-number">2</span>
+                  <div class="small text-muted">Or open the browser menu (<strong>⋮</strong>) and click <strong>"Install AgriMist..."</strong>.</div>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Feature Badges -->
-          <div class="d-flex justify-content-around text-center mt-3 pt-2 text-muted small">
-            <div><i class="bi bi-lightning-charge text-warning d-block fs-5"></i> 1-Tap Launch</div>
+          <div class="d-flex justify-content-around text-center mt-3 pt-2 text-muted border-top" style="font-size: 0.76rem;">
+            <div><i class="bi bi-lightning-charge text-warning d-block fs-5"></i> Instant Launch</div>
             <div><i class="bi bi-wifi-off text-success d-block fs-5"></i> Works Offline</div>
-            <div><i class="bi bi-shield-check text-primary d-block fs-5"></i> Safe & Free</div>
+            <div><i class="bi bi-shield-check text-primary d-block fs-5"></i> Safe &bull; ~2MB</div>
           </div>
         </div>
         <div class="modal-footer border-0 bg-light p-3">
@@ -150,14 +226,37 @@
     </div>
   </div>
 
+  <!-- Floating Mobile PWA Install Bar (appears on mobile devices when not in standalone mode) -->
+  <div id="pwaMobileBottomBar" class="pwa-mobile-bar d-none" aria-label="Install App Banner">
+    <div class="container-fluid px-3 py-2">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 overflow-hidden">
+          <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist" width="34" height="34" class="rounded-3 bg-white p-1 shadow-sm flex-shrink-0">
+          <div class="text-truncate">
+            <div class="fw-bold text-dark lh-sm text-truncate" style="font-size: 0.85rem;">Install AgriMist App</div>
+            <div class="text-muted small lh-sm text-truncate" style="font-size: 0.72rem;">1-tap access &bull; Works offline in fields</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <button type="button" class="btn btn-sm btn-agri-primary rounded-pill px-3 py-1 fw-bold shadow-sm" id="btnPwaMobileInstall" style="font-size: 0.78rem;">
+            <i class="bi bi-download me-1"></i> Install
+          </button>
+          <button type="button" class="btn btn-sm btn-link text-muted p-1" id="btnPwaDismissMobileBar" aria-label="Dismiss banner">
+            <i class="bi bi-x-lg" style="font-size: 0.8rem;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- AgriMist i18n & Accessibility Engine -->
-  <script src="{% static 'js/i18n.js' %}?v=3.0.0"></script>
+  <script src="{% static 'js/i18n.js' %}?v=3.1.0"></script>
   <!-- AgriMist PWA Controller -->
-  <script src="{% static 'js/pwa.js' %}?v=3.0.0"></script>
+  <script src="{% static 'js/pwa.js' %}?v=3.1.0"></script>
   <!-- AgriMist Custom JS -->
-  <script src="{% static 'js/main.js' %}?v=3.0.0"></script>
+  <script src="{% static 'js/main.js' %}?v=3.1.0"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

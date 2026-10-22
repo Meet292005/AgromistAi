@@ -1,6 +1,8 @@
 /**
  * AgriMist — Progressive Web App (PWA) Client Controller
- * Handles Service Worker registration, Install Prompts, Offline Badges, and PWA Lifecycle
+ * Version: 3.1.0 (Full Mobile, Android & iOS Support)
+ * Handles Service Worker registration, Native Prompts, Platform Detection,
+ * iOS Add-to-Home-Screen Guidance, Floating Mobile Install Bar, and Offline Sync.
  */
 
 (function () {
@@ -9,13 +11,16 @@
   let deferredPrompt = null;
   const isLocalOrHttps = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
+  // Device & Platform Detection
+  const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isMobile = isIOS || isAndroid || (window.innerWidth <= 768);
+
   // 1. Register Service Worker
   if ('serviceWorker' in navigator && isLocalOrHttps) {
     window.addEventListener('load', () => {
-      // Determine proper sw.js path depending on Django or static folder execution
-      const swUrl = window.location.pathname.startsWith('/portal') || window.location.pathname.startsWith('/farmer') || window.location.pathname.startsWith('/agronomist') || window.location.pathname.startsWith('/admin')
-        ? '/sw.js'
-        : (window.location.pathname.endsWith('.html') ? 'sw.js' : '/sw.js');
+      const swUrl = '/sw.js';
 
       navigator.serviceWorker
         .register(swUrl, { scope: '/' })
@@ -40,32 +45,33 @@
     });
   }
 
-  // 2. Handle 'beforeinstallprompt' Event
+  // 2. Handle 'beforeinstallprompt' Event (Chromium Android, Chrome/Edge Desktop)
   window.addEventListener('beforeinstallprompt', (e) => {
     // Prevent default mini-infobar on mobile Chrome
     e.preventDefault();
     deferredPrompt = e;
-    console.log('[AgriMist PWA] beforeinstallprompt captured');
+    console.log('[AgriMist PWA] beforeinstallprompt captured successfully');
 
     // Show any install buttons in the UI
-    updateInstallButtons(true);
+    updateInstallButtons();
   });
 
   // 3. Handle 'appinstalled' Event
   window.addEventListener('appinstalled', (evt) => {
     console.log('[AgriMist PWA] App was successfully installed!');
     deferredPrompt = null;
-    updateInstallButtons(false);
+    updateInstallButtons();
     showToast('🎉 AgriMist is installed! Launch it anytime from your home screen or desktop.', 'success');
   });
 
-  // 4. Update UI Install Buttons
-  function updateInstallButtons(hasNativePrompt) {
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  // 4. Update UI Install Buttons & Mobile Floating Bar
+  function updateInstallButtons() {
+    const standaloneActive = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const installBtns = document.querySelectorAll('[data-pwa-install], #btnPwaInstall');
-    
+    const mobileBottomBar = document.getElementById('pwaMobileBottomBar');
+
     installBtns.forEach((btn) => {
-      if (isStandalone) {
+      if (standaloneActive) {
         // App is already running in installed standalone window
         btn.classList.add('d-none');
         btn.style.display = 'none';
@@ -76,50 +82,77 @@
       }
     });
 
-    const banner = document.getElementById('pwaInstallBanner');
-    if (banner) {
-      if (isStandalone) {
-        banner.classList.add('d-none');
+    // Mobile bottom install bar
+    if (mobileBottomBar) {
+      const isDismissed = sessionStorage.getItem('agrimist_pwa_bar_dismissed') === '1';
+      if (!standaloneActive && isMobile && !isDismissed) {
+        mobileBottomBar.classList.remove('d-none');
       } else {
-        banner.classList.remove('d-none');
+        mobileBottomBar.classList.add('d-none');
       }
     }
   }
 
-  // Global Install Handler
+  // 5. Activate Platform-Specific Tab in Modal
+  function activatePlatformTab() {
+    let tabBtnId = 'tab-btn-desktop';
+    if (isIOS) {
+      tabBtnId = 'tab-btn-ios';
+    } else if (isAndroid) {
+      tabBtnId = 'tab-btn-android';
+    }
+
+    const tabBtn = document.getElementById(tabBtnId);
+    if (tabBtn && window.bootstrap && window.bootstrap.Tab) {
+      const bsTab = bootstrap.Tab.getOrCreateInstance(tabBtn);
+      bsTab.show();
+    }
+  }
+
+  // 6. Global Install Handler
   window.triggerPwaInstall = async function () {
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone) {
+    const standaloneActive = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standaloneActive) {
       showToast('AgriMist is already installed and running as a standalone app!', 'success');
       return;
     }
 
+    // A) If Chromium native beforeinstallprompt prompt is available (Android Chrome, Desktop Chrome/Edge)
     if (deferredPrompt) {
       try {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        console.log('[AgriMist PWA] User install choice:', outcome);
+        console.log('[AgriMist PWA] User install choice outcome:', outcome);
         if (outcome === 'accepted') {
           showToast('🎉 Thank you for installing AgriMist! Opening app on your device...', 'success');
         }
         deferredPrompt = null;
         return;
       } catch (err) {
-        console.warn('[AgriMist PWA] Prompt error, opening guide modal:', err);
+        console.warn('[AgriMist PWA] Prompt execution error, falling back to guide modal:', err);
       }
     }
 
-    // Fallback: If native prompt is not currently available, open the friendly guide modal
+    // B) If on iOS or native prompt is not active, open platform-specific guidance modal
     const modalEl = document.getElementById('pwaInstallModal');
     if (modalEl && window.bootstrap && window.bootstrap.Modal) {
       const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      activatePlatformTab();
       modal.show();
+
+      if (isIOS) {
+        showToast('On iPhone / iPad: Tap Safari’s Share button (⎋), then "Add to Home Screen".', 'info');
+      }
     } else {
-      showToast('To install: click the Install icon in your browser address bar or menu (⋮) -> Install App.', 'info');
+      if (isIOS) {
+        showToast('To install on iPhone: Tap Safari Share button (⎋) -> "Add to Home Screen".', 'info');
+      } else {
+        showToast('To install: Open browser menu (⋮) -> "Install App" or "Add to Home Screen".', 'info');
+      }
     }
   };
 
-  // 5. Offline & Online Network Status Notifications
+  // 7. Offline & Online Network Status Notifications
   function updateNetworkStatus() {
     const isOnline = navigator.onLine;
     let badge = document.getElementById('networkStatusPill');
@@ -154,12 +187,11 @@
   window.addEventListener('online', updateNetworkStatus);
   window.addEventListener('offline', updateNetworkStatus);
 
-  // Run on initial load if starting offline
   if (!navigator.onLine) {
     updateNetworkStatus();
   }
 
-  // 6. Generic Toast Notification Helper
+  // 8. Generic Toast Notification Helper
   function showToast(message, type = 'info') {
     let container = document.getElementById('agriMistToastContainer');
     if (!container) {
@@ -198,15 +230,80 @@
   // Expose global notification
   window.showAgriMistToast = showToast;
 
-  // Initialize event bindings for install buttons once DOM is loaded
+  // 9. Event Listeners Initialization on DOMContentLoaded
   document.addEventListener('DOMContentLoaded', () => {
-    updateInstallButtons(false);
+    updateInstallButtons();
 
-    document.querySelectorAll('[data-pwa-install], #btnPwaInstall, #btnModalTriggerNativePrompt').forEach((el) => {
+    // Trigger installation from any [data-pwa-install] or #btnPwaInstall
+    document.querySelectorAll('[data-pwa-install], #btnPwaInstall, #btnPwaMobileInstall').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.preventDefault();
         window.triggerPwaInstall();
       });
     });
+
+    // Android modal prompt trigger
+    const btnModalNative = document.getElementById('btnModalTriggerNativePrompt');
+    if (btnModalNative) {
+      btnModalNative.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              showToast('🎉 AgriMist is installing...', 'success');
+            }
+            deferredPrompt = null;
+          } catch (err) {
+            console.warn('[AgriMist PWA] Android trigger error:', err);
+          }
+        } else {
+          showToast('Tap Chrome Menu (⋮) -> "Install app" or "Add to Home screen"', 'info');
+        }
+      });
+    }
+
+    // Desktop modal prompt trigger
+    const btnModalDesktop = document.getElementById('btnModalTriggerDesktopPrompt');
+    if (btnModalDesktop) {
+      btnModalDesktop.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              showToast('🎉 AgriMist is installing on desktop...', 'success');
+            }
+            deferredPrompt = null;
+          } catch (err) {
+            console.warn('[AgriMist PWA] Desktop trigger error:', err);
+          }
+        } else {
+          showToast('Look for the Install icon in your browser address bar (top right).', 'info');
+        }
+      });
+    }
+
+    // Mobile Bottom Bar Dismiss
+    const btnDismissBar = document.getElementById('btnPwaDismissMobileBar');
+    if (btnDismissBar) {
+      btnDismissBar.addEventListener('click', () => {
+        const bar = document.getElementById('pwaMobileBottomBar');
+        if (bar) {
+          bar.classList.add('d-none');
+        }
+        sessionStorage.setItem('agrimist_pwa_bar_dismissed', '1');
+      });
+    }
+
+    // Modal show listener: auto-select platform tab
+    const modalEl = document.getElementById('pwaInstallModal');
+    if (modalEl) {
+      modalEl.addEventListener('show.bs.modal', () => {
+        activatePlatformTab();
+      });
+    }
   });
 })();

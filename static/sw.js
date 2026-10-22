@@ -1,38 +1,24 @@
 /**
  * AgriMist — Progressive Web App (PWA) Service Worker
- * Version: 1.0.0
+ * Version: 3.1.0 (Mobile & iOS App Installation Optimized)
  * Features:
- *  - Offline Caching of Core Shell (CSS, JS, Fonts, Images)
- *  - Network-First for dynamic agricultural query interactions with Offline Fallback
- *  - Stale-While-Revalidate for static assets
- *  - Clean Cache invalidation on new releases
+ *  - Offline Caching of Core Shell (CSS, JS, Fonts, Images, Offline Fallback)
+ *  - Network-First for dynamic agricultural interactions with automatic runtime caching
+ *  - Stale-While-Revalidate for static performance assets
+ *  - Instant Cache Invalidation on releases
  */
 
-const CACHE_NAME = 'agrimist-v3.0.0';
+const CACHE_NAME = 'agrimist-v3.1.0';
 const OFFLINE_URL = '/offline/';
 
-// Critical assets to pre-cache during installation
+// Critical public assets to pre-cache during service worker installation
+// Note: We avoid pre-caching authentication-protected routes (e.g. /farmer/, /agronomist/)
+// to prevent 302 redirect stalls that delay Chromium's beforeinstallprompt heuristic.
 const PRECACHE_ASSETS = [
   '/',
   OFFLINE_URL,
   '/login/',
   '/register/',
-  '/farmer/',
-  '/farmer/submit-query/',
-  '/farmer/queries/',
-  '/farmer/my-farm/',
-  '/farmer/crop-guide/',
-  '/agronomist/',
-  '/agronomist/ai-assistance/',
-  '/agronomist/new-queries/',
-  '/agronomist/assigned/',
-  '/agronomist/resolved/',
-  '/admin-portal/',
-  '/admin-portal/verify/',
-  '/admin-portal/knowledge/',
-  '/profile/',
-  '/notifications/',
-  '/support/',
   '/static/css/style.css',
   '/static/css/dashboard.css',
   '/static/js/main.js',
@@ -62,6 +48,8 @@ const PRECACHE_ASSETS = [
   '/static/images/pwa-icon-maskable-192.png',
   '/static/images/pwa-icon-maskable-512.png',
   '/static/images/apple-touch-icon.png',
+  '/static/images/favicon-32x32.png',
+  '/static/images/favicon-16x16.png',
   '/static/images/farm-illustration.svg',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
@@ -69,15 +57,14 @@ const PRECACHE_ASSETS = [
   'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'
 ];
 
-// Install Event — Pre-cache static assets
+// Install Event — Pre-cache static shell assets reliably
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      // Use addAll with error resilience
       return Promise.allSettled(
         PRECACHE_ASSETS.map((url) => {
           return cache.add(url).catch((err) => {
-            console.warn('[AgriMist SW] Failed to cache:', url, err);
+            console.warn('[AgriMist SW] Warning caching precache asset:', url, err);
           });
         })
       );
@@ -85,7 +72,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate Event — Clean up stale caches
+// Activate Event — Clean up stale caches and claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -106,7 +93,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and browser extensions
+  // Skip non-GET requests, chrome-extension, and non-http(s)
   if (request.method !== 'GET' || !request.url.startsWith('http')) {
     return;
   }
@@ -132,16 +119,17 @@ self.addEventListener('fetch', (event) => {
           if (offlinePage) {
             return offlinePage;
           }
-          // Standalone fallback if offline URL not matched
+          // Root fallback if offline page not found
           return caches.match('/', { ignoreSearch: true });
         })
     );
     return;
   }
 
-  // 2. Static Assets (CSS, JS, Fonts, Images) -> Stale-While-Revalidate
+  // 2. Static Assets (CSS, JS, Fonts, Images, Manifest) -> Stale-While-Revalidate
   const isStaticAsset =
     url.pathname.startsWith('/static/') ||
+    url.pathname === '/manifest.json' ||
     url.hostname.includes('cdn.jsdelivr.net') ||
     url.hostname.includes('fonts.googleapis.com') ||
     url.hostname.includes('fonts.gstatic.com') ||
