@@ -2237,6 +2237,55 @@ def demo_video_view(request):
     except Exception as e:
         return HttpResponse(f"Error loading demo player: {e}", status=500)
 
+def robots_txt_view(request):
+    """Serve dynamic, SEO-optimized robots.txt for search engines."""
+    domain = request.build_absolute_uri('/')[:-1]
+    content = f"""User-agent: *
+Allow: /
+Allow: /login/
+Allow: /register/
+Allow: /farmer/crop-guide/
+Allow: /support/
+Allow: /demo-video/
+Allow: /static/
+Disallow: /admin/
+Disallow: /admin-portal/
+Disallow: /farmer/
+Disallow: /agronomist/
+Disallow: /api/
+
+Sitemap: {domain}/sitemap.xml
+"""
+    response = HttpResponse(content, content_type='text/plain; charset=utf-8')
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+def sitemap_xml_view(request):
+    """Serve XML sitemap conforming to sitemaps.org protocol for Google / Bing."""
+    domain = request.build_absolute_uri('/')[:-1]
+    urls = [
+        {'loc': f"{domain}/", 'changefreq': 'daily', 'priority': '1.0'},
+        {'loc': f"{domain}/farmer/crop-guide/", 'changefreq': 'weekly', 'priority': '0.85'},
+        {'loc': f"{domain}/login/", 'changefreq': 'monthly', 'priority': '0.6'},
+        {'loc': f"{domain}/register/", 'changefreq': 'monthly', 'priority': '0.7'},
+        {'loc': f"{domain}/support/", 'changefreq': 'monthly', 'priority': '0.6'},
+        {'loc': f"{domain}/demo-video/", 'changefreq': 'monthly', 'priority': '0.6'},
+    ]
+    xml_items = "\n".join([
+        f"""  <url>
+    <loc>{u['loc']}</loc>
+    <changefreq>{u['changefreq']}</changefreq>
+    <priority>{u['priority']}</priority>
+  </url>""" for u in urls
+    ])
+    xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{xml_items}
+</urlset>"""
+    response = HttpResponse(xml_content, content_type='application/xml; charset=utf-8')
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
 @login_required(login_url='login')
 def api_poll_notifications(request):
     """

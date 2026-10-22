@@ -44,10 +44,12 @@ urlpatterns = [
     path('notifications/mark-read/<int:notif_id>/', views.mark_notification_read, name='mark_notification_read'),
     path('support/', views.support_view, name='support'),
 
-    # 6. Progressive Web App (PWA) Roots
+    # 6. Progressive Web App (PWA) Roots & SEO
     path('sw.js', views.service_worker_view, name='service_worker'),
     path('manifest.json', views.manifest_view, name='manifest'),
     path('offline/', views.offline_view, name='offline'),
+    path('robots.txt', views.robots_txt_view, name='robots_txt'),
+    path('sitemap.xml', views.sitemap_xml_view, name='sitemap_xml'),
 
     # 7. Demonstration Video Player
     path('demo-video/', views.demo_video_view, name='demo_video'),
