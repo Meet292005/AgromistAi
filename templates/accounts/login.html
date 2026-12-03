@@ -1,177 +1,557 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Login - AgriMist | AI Agronomist Chatbot{% endblock %}
+{% block title %}Login - AgriMist AI | Precision Agronomy &amp; Crop Advisory{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --ms-display: 'Outfit', 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --ms-sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--ms-sans);
+    background: #06130E;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .ms-display {
+    font-family: var(--ms-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Fullscreen Video Hero Backdrop */
+  .ms-auth-stage {
+    position: relative;
+    min-height: calc(100vh - 46px);
+    min-height: calc(100svh - 46px);
+    background: #06130E;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ms-auth-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    filter: saturate(1.06) contrast(1.04);
+  }
+
+  .ms-auth-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(circle at 25% 40%, rgba(6, 19, 14, 0.56) 0%, rgba(6, 19, 14, 0.86) 100%),
+      linear-gradient(180deg, rgba(6, 19, 14, 0.72) 0%, rgba(6, 19, 14, 0.48) 50%, rgba(6, 19, 14, 0.88) 100%);
+    pointer-events: none;
+  }
+
+  /* Glass Navbar */
+  .ms-auth-nav {
+    position: relative;
+    z-index: 10;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ms-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-family: var(--ms-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .ms-brand:hover { color: #FFFFFF; }
+
+  .ms-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(10px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .ms-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #FFFFFF;
+    color: #081510;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.55rem 1.25rem;
+    border-radius: 9999px;
+    transition: all 0.2s ease;
+  }
+
+  .ms-nav-pill:hover {
+    background: #ECFDF5;
+    color: #081510;
+    transform: translateY(-1px);
+  }
+
+  /* Main Split Grid */
+  .ms-auth-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1260px;
+    width: 100%;
+    margin: auto;
+    padding: 1rem 1.25rem 3rem;
+  }
+
+  .ms-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 9999px;
+    background: rgba(6, 19, 14, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(12px);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 1.15rem;
+  }
+
+  .ms-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ADE80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+  }
+
+  .ms-hero-title {
+    font-family: var(--ms-display);
+    font-weight: 800;
+    color: #FFFFFF;
+    font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  }
+
+  .ms-hero-title span {
+    background: linear-gradient(135deg, #FFFFFF 0%, #86EFAC 60%, #FDE68A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Interactive Role Showcase Card on Left Hero */
+  .ms-role-preview-glass {
+    background: rgba(8, 24, 17, 0.78);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 22px;
+    padding: 1.4rem;
+    color: #FFFFFF;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    transition: all 0.25s ease;
+  }
+
+  .ms-hero-tab-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.4rem 0.95rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .ms-hero-tab-btn.active,
+  .ms-hero-tab-btn:hover {
+    background: #FFFFFF;
+    color: #081510;
+    border-color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .ms-value-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 0.75rem 0.95rem;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  /* Right Glass Login Form Card */
+  .ms-form-glass-card {
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 26px;
+    padding: 2rem;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+    color: #0F172A;
+  }
+
+  @media (min-width: 576px) {
+    .ms-form-glass-card {
+      padding: 2.35rem;
+    }
+  }
+
+  .ms-input-group {
+    position: relative;
+  }
+
+  .ms-input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #475569;
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  .ms-form-control {
+    height: 48px;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding-left: 2.7rem;
+    padding-right: 2.75rem;
+    transition: all 0.2s ease;
+  }
+
+  .ms-form-control:focus {
+    background: #FFFFFF;
+    border-color: #1B4332;
+    box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.14);
+  }
+
+  .ms-eye-btn {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #475569;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .ms-eye-btn:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+  }
+
+  .ms-submit-btn {
+    background: linear-gradient(135deg, #0B2017 0%, #1B4332 100%);
+    color: #FFFFFF;
+    font-family: var(--ms-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    min-height: 50px;
+    border-radius: 9999px;
+    border: none;
+    box-shadow: 0 12px 26px rgba(11, 32, 23, 0.25);
+    transition: all 0.25s ease;
+  }
+
+  .ms-submit-btn:hover {
+    background: linear-gradient(135deg, #133326 0%, #2D6A4F 100%);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+  }
+
+  .role-choice-card {
+    border: 1.5px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 14px;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: 100%;
+  }
+
+  .role-choice-card:hover {
+    border-color: #2D6A4F;
+    background: #F0FDF4;
+    transform: translateY(-1px);
+  }
+
+  .role-choice-card.active {
+    background: #0B2017;
+    border-color: #0B2017;
+    color: #FFFFFF;
+    box-shadow: 0 10px 20px rgba(11, 32, 23, 0.2);
+  }
+
+  .role-choice-card .role-avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #DCFCE7;
+    color: #15803D;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.35rem;
+    font-size: 1rem;
+  }
+
+  .role-choice-card .role-avatar-circle.icon-agro {
+    background: #DBEAFE;
+    color: #1D4ED8;
+  }
+
+  .role-choice-card .role-avatar-circle.icon-admin {
+    background: #FEF3C7;
+    color: #B45309;
+  }
+
+  .role-choice-card.active .role-avatar-circle {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+  }
+
+  .role-choice-card .role-name {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #0F172A;
+  }
+
+  .role-choice-card .role-desc {
+    font-size: 0.68rem;
+    color: #475569;
+    line-height: 1.25;
+  }
+
+  .role-choice-card.active .role-name,
+  .role-choice-card.active .role-desc {
+    color: #FFFFFF;
+  }
+
+  .role-choice-card.active .role-desc {
+    opacity: 0.85;
+  }
+</style>
+{% endblock %}
 
 {% block portal_links %}
+<a href="{% url 'index' %}" class="btn-switch"><i class="bi bi-house"></i> Home</a>
 <a href="{% url 'register' %}" class="btn-switch"><i class="bi bi-person-plus"></i> Register</a>
 {% endblock %}
 
 {% block content %}
-<main class="login-wrapper-split">
-  <!-- Left Section: Farmer Field Hero Graphic & Value Props -->
-  <div class="login-hero-pane">
-    <div class="login-hero-overlay"></div>
-    <div class="login-hero-content">
-      <!-- Brand Header -->
-      <div class="d-flex align-items-center justify-content-between mb-5">
-        <a href="{% url 'index' %}" class="d-flex align-items-center gap-2 text-decoration-none">
-          <div class="brand-leaf-icon">
-            <i class="bi bi-flower1"></i>
-          </div>
-          <div>
-            <span class="brand-name-light">AgriMist</span>
-            <span class="brand-sub-light d-block">AI Agronomist Chatbot</span>
-          </div>
-        </a>
-      </div>
+<main class="ms-auth-stage">
+  <!-- Live MotionSites Agritech Video Backdrop -->
+  <video class="ms-auth-video" autoplay muted loop playsinline preload="auto" poster="{% static 'images/dashboard-banner.svg' %}">
+    <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204103_f607742e-09da-4cf5-bb06-4e67b0a531de.mp4" type="video/mp4">
+  </video>
+  <div class="ms-auth-scrim"></div>
 
-      <!-- Hero Heading & Tagline -->
-      <div class="hero-text-block mb-4">
-        <h1 class="hero-headline">Your Farm Deserves the Best Care</h1>
-        <p class="hero-subtext">
-          Get expert advice, AI assistance and reliable guidance for healthier crops.
-        </p>
-      </div>
-
-      <!-- 4 Value Capsules matching Reference Mockup -->
-      <div class="value-capsules-list mb-4">
-        <div class="value-capsule">
-          <div class="capsule-icon-bubble">
-            <i class="bi bi-shield-check"></i>
-          </div>
-          <span>Help for Crop Problems</span>
-        </div>
-
-        <div class="value-capsule">
-          <div class="capsule-icon-bubble">
-            <i class="bi bi-chat-heart"></i>
-          </div>
-          <span>Guidance from Experts</span>
-        </div>
-
-        <div class="value-capsule">
-          <div class="capsule-icon-bubble">
-            <i class="bi bi-people-fill"></i>
-          </div>
-          <span>Verified Agricultural Experts</span>
-        </div>
-
-        <div class="value-capsule">
-          <div class="capsule-icon-bubble">
-            <i class="bi bi-graph-up-arrow"></i>
-          </div>
-          <span>Better Farming Decisions</span>
-        </div>
-      </div>
+  <!-- Translucent Navbar -->
+  <nav class="ms-auth-nav">
+    <a href="{% url 'index' %}" class="ms-brand">
+      <span class="ms-brand-icon">
+        <img src="{% static 'images/agri-logo.svg' %}" alt="AgriMist" width="24" height="24">
+      </span>
+      <span>AgriMist AI</span>
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <a href="{% url 'crop_guide' %}" class="text-white text-decoration-none small fw-medium d-none d-sm-inline-block">Crop Guides</a>
+      <a href="{% url 'register' %}" class="ms-nav-pill">
+        <i class="bi bi-person-plus"></i>
+        <span>Create Account</span>
+      </a>
     </div>
-  </div>
+  </nav>
 
-  <!-- Right Section: Login Form Card -->
-  <div class="login-form-pane">
-    <div class="login-card-container">
-      
-      <!-- Welcome Heading -->
-      <div class="login-card-header mb-4">
-        <h2 class="login-heading" data-i18n="login_welcome">Welcome Back!</h2>
-        <p class="login-subheading" data-i18n="login_sub">Let's take care of your crops together.</p>
+  <!-- Interactive Hero + Login Workspace -->
+  <div class="ms-auth-container">
+    <div class="row align-items-center g-4 g-lg-5">
+
+      <!-- Left Hero: Interactive Portal Telemetry Preview -->
+      <div class="col-lg-6">
+        <div class="ms-eyebrow">
+          <span class="ms-dot"></span>
+          <span>Live ICAR &amp; SAU Agronomy Network &bull; 6 Indic Languages</span>
+        </div>
+
+        <h1 class="ms-hero-title">
+          Your Harvest Deserves <span>Clinical Precision.</span>
+        </h1>
+
+        <p class="text-white mb-4" style="opacity: 0.9; font-size: 1rem; line-height: 1.65; max-width: 540px;">
+          Sign in to submit field photos, chat with verified agricultural university specialists, or prescribe ICAR-compliant crop protection protocols.
+        </p>
+
+        <!-- Interactive Portal Mode Preview Card -->
+        <div class="ms-role-preview-glass mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <span class="badge bg-success text-white rounded-pill px-3 py-1 fw-bold" style="font-size: 0.72rem;" id="heroPreviewBadge">
+              <i class="bi bi-flower1 me-1"></i> FARMER PORTAL PREVIEW
+            </span>
+            <div class="d-flex gap-1">
+              <button type="button" class="ms-hero-tab-btn active" data-sync-role="farmer">Farmer</button>
+              <button type="button" class="ms-hero-tab-btn" data-sync-role="agronomist">Agronomist</button>
+              <button type="button" class="ms-hero-tab-btn" data-sync-role="admin">Admin</button>
+            </div>
+          </div>
+
+          <h5 class="ms-display fw-bold text-white mb-2" id="heroPreviewTitle">Field Cultivator Workspace</h5>
+          <p class="small mb-3" style="color: rgba(235,247,240,0.88);" id="heroPreviewDesc">
+            Snap leaf photos or describe crop symptoms, reply directly to specialist clarification requests, and download signed spray schedules offline.
+          </p>
+
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="ms-value-pill">
+                <i class="bi bi-lightning-charge-fill text-warning fs-5"></i>
+                <span id="heroPreviewStat1">&lt; 15m Doctor SLA</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="ms-value-pill">
+                <i class="bi bi-shield-check text-success fs-5"></i>
+                <span id="heroPreviewStat2">OTP &amp; PWA Secured</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Flash Messages -->
-      {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
-        </div>
-        {% endfor %}
-      {% endif %}
-
-      <!-- Login Form -->
-      <form method="POST" action="{% url 'login' %}" id="loginForm" class="needs-validation" novalidate>
-        {% csrf_token %}
-        <input type="hidden" name="role" id="selectedRoleInput" value="farmer">
-
-        <!-- Mobile / Email Input -->
-        <div class="mb-3">
-          <label for="loginContact" class="form-label-custom" data-i18n="login_email">Email Address or Mobile</label>
-          <div class="input-icon-group">
-            <span class="input-icon"><i class="bi bi-person"></i></span>
-            <input type="text" class="form-control form-control-custom" id="loginContact" name="contact" placeholder="Enter your email or mobile" data-i18n-placeholder="login_email" value="{{ request.POST.contact|default:'' }}" required>
+      <!-- Right Column: Frosted Glass Sign-In Form -->
+      <div class="col-lg-6">
+        <div class="ms-form-glass-card mx-auto" style="max-width: 490px;">
+          <div class="mb-4">
+            <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-1 fw-bold mb-2" style="font-size: 0.72rem;">
+              SECURE PORTAL SIGN IN
+            </span>
+            <h2 class="ms-display fw-bold text-dark mb-1" data-i18n="login_welcome" style="font-size: 1.85rem;">Welcome Back!</h2>
+            <p class="text-muted small mb-0" data-i18n="login_sub">Let's protect your crops with AI + University experts.</p>
           </div>
-        </div>
 
-        <!-- Password Input -->
-        <div class="mb-2">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <label for="loginPassword" class="form-label-custom mb-0" data-i18n="login_pass">Password</label>
-            <a href="{% url 'forgot_password' %}" class="link-forgot">Forgot Password?</a>
-          </div>
-          <div class="input-icon-group">
-            <span class="input-icon"><i class="bi bi-lock"></i></span>
-            <input type="password" class="form-control form-control-custom" id="loginPassword" name="password" placeholder="Enter your password" data-i18n-placeholder="login_pass" required>
-            <button type="button" class="btn-password-toggle toggle-password" data-target="loginPassword" title="Show or hide password">
-              <i class="bi bi-eye"></i>
-            </button>
-          </div>
-        </div>
+          {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small rounded-3" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+          {% endif %}
 
-        <!-- Login Button -->
-        <div class="mt-4 mb-3">
-          <button type="submit" class="btn btn-login-primary w-100" id="btnLoginSubmit">
-            <span data-i18n="nav_login">Login</span>
-            <i class="bi bi-arrow-right ms-2"></i>
-          </button>
-        </div>
+          <form method="POST" action="{% url 'login' %}" id="loginForm" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="role" id="selectedRoleInput" value="farmer">
 
-        <!-- Create Account Link -->
-        <div class="text-center mb-4">
-          <span class="text-muted small">New to AgriMist?</span>
-          <a href="{% url 'register' %}" class="link-create-account fw-bold ms-1" data-i18n="nav_register">Create Account</a>
-        </div>
-
-        <hr class="divider-subtle my-3">
-
-        <!-- Role Selector Switchers matching Reference Mockup -->
-        <div class="role-selector-block">
-          <span class="small text-muted d-block text-center mb-2 fw-semibold">Quick Role Demo Login:</span>
-          <div class="row g-2">
-            <!-- Farmer Option -->
-            <div class="col-4">
-              <div class="role-choice-card" data-role="farmer" data-contact="9876543210" data-pass="farmer123">
-                <div class="role-avatar-circle">
-                  <i class="bi bi-person-fill"></i>
-                </div>
-                <div class="role-name" data-i18n="role_farmer">Farmer</div>
-                <div class="role-desc">Get help for your crops</div>
+            <!-- Email / Mobile / Username -->
+            <div class="mb-3">
+              <label for="loginContact" class="form-label small fw-bold text-dark" data-i18n="login_email">Username, Email or Mobile</label>
+              <div class="ms-input-group">
+                <span class="ms-input-icon"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control ms-form-control" id="loginContact" name="contact" placeholder="e.g. meetrathod0104 or email" data-i18n-placeholder="login_email" value="{{ request.POST.contact|default:'' }}" required>
               </div>
             </div>
 
-            <!-- Agronomist Option -->
-            <div class="col-4">
-              <div class="role-choice-card" data-role="agronomist" data-contact="expert@agrimist.com" data-pass="expert123">
-                <div class="role-avatar-circle icon-agro">
-                  <i class="bi bi-award-fill"></i>
-                </div>
-                <div class="role-name" data-i18n="role_agronomist">Agronomist</div>
-                <div class="role-desc">Share expertise and help farmers</div>
+            <!-- Password -->
+            <div class="mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="loginPassword" class="form-label small fw-bold text-dark mb-0" data-i18n="login_pass">Password</label>
+                <a href="{% url 'forgot_password' %}" class="small fw-semibold text-success text-decoration-none">Forgot Password?</a>
+              </div>
+              <div class="ms-input-group">
+                <span class="ms-input-icon"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control ms-form-control" id="loginPassword" name="password" placeholder="Enter your password" data-i18n-placeholder="login_pass" required>
+                <button type="button" class="ms-eye-btn toggle-password" data-target="loginPassword" title="Show or hide password">
+                  <i class="bi bi-eye"></i>
+                </button>
               </div>
             </div>
 
-            <!-- Admin Option -->
-            <div class="col-4">
-              <div class="role-choice-card" data-role="admin" data-contact="admin@agrimist.com" data-pass="admin123">
-                <div class="role-avatar-circle icon-admin">
-                  <i class="bi bi-gear-fill"></i>
+            <!-- Submit Button -->
+            <div class="mt-4 mb-3">
+              <button type="submit" class="btn ms-submit-btn w-100" id="btnLoginSubmit">
+                <span data-i18n="nav_login">Sign In to Workspace</span>
+                <i class="bi bi-arrow-right ms-2"></i>
+              </button>
+            </div>
+
+            <div class="text-center mb-3">
+              <span class="text-muted small">New to AgriMist AI?</span>
+              <a href="{% url 'register' %}" class="text-success fw-bold small text-decoration-none ms-1" data-i18n="nav_register">Create Free Account &rarr;</a>
+            </div>
+
+            <hr class="my-3 opacity-25">
+
+            <!-- Quick Role Demo Auto-Fill Switcher (Synced with Real Seeded Local Accounts) -->
+            <div>
+              <span class="small text-muted d-block text-center mb-2 fw-bold" style="font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase;">
+                1-Click Demo Role Fill:
+              </span>
+              <div class="row g-2">
+                <div class="col-4">
+                  <div class="role-choice-card active" data-role="farmer" data-contact="meetrathod0104" data-pass="Password@123">
+                    <div class="role-avatar-circle"><i class="bi bi-person-fill"></i></div>
+                    <div class="role-name" data-i18n="role_farmer">Farmer</div>
+                    <div class="role-desc">meetrathod0104</div>
+                  </div>
                 </div>
-                <div class="role-name">Admin</div>
-                <div class="role-desc">Manage users and knowledge base</div>
+                <div class="col-4">
+                  <div class="role-choice-card" data-role="agronomist" data-contact="dr_hardik_patel" data-pass="Password@123">
+                    <div class="role-avatar-circle icon-agro"><i class="bi bi-award-fill"></i></div>
+                    <div class="role-name" data-i18n="role_agronomist">Agronomist</div>
+                    <div class="role-desc">dr_hardik_patel</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="role-choice-card" data-role="admin" data-contact="admin" data-pass="Password@123">
+                    <div class="role-avatar-circle icon-admin"><i class="bi bi-shield-lock-fill"></i></div>
+                    <div class="role-name">Admin</div>
+                    <div class="role-desc">admin console</div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </form>
         </div>
+      </div>
 
-      </form>
     </div>
   </div>
 </main>
@@ -179,16 +559,71 @@
 
 {% block extra_js %}
 <script>
-  // Role switcher click handler for instant demo login
+document.addEventListener('DOMContentLoaded', function () {
+  const roleDetails = {
+    farmer: {
+      badge: '<i class="bi bi-flower1 me-1"></i> FARMER PORTAL PREVIEW',
+      title: 'Field Cultivator Workspace',
+      desc: 'Snap leaf photos or describe crop symptoms, reply directly to specialist clarification requests, and download signed spray schedules offline.',
+      stat1: '< 15m Doctor SLA',
+      stat2: '6 Indic Languages'
+    },
+    agronomist: {
+      badge: '<i class="bi bi-award-fill me-1"></i> AGRONOMIST DESK PREVIEW',
+      title: 'Verified Scientist Diagnostic Hub',
+      desc: 'Claim incoming queries safely with atomic concurrency locks, inspect crop photos with AI diagnostic drafts, and sign ICAR IPM prescriptions.',
+      stat1: 'AI Copilot Ready',
+      stat2: 'Atomic Claim Lock'
+    },
+    admin: {
+      badge: '<i class="bi bi-shield-lock-fill me-1"></i> ADMINISTRATOR CONSOLE',
+      title: 'Governance & Credential Audit',
+      desc: 'Review university degrees before enabling specialist privileges, balance open queues across doctors, and audit case assignment timelines.',
+      stat1: 'SAU Verification',
+      stat2: 'Full Audit Trail'
+    }
+  };
+
+  function activateRole(role, shouldFill) {
+    const data = roleDetails[role] || roleDetails.farmer;
+    const badgeEl = document.getElementById('heroPreviewBadge');
+    const titleEl = document.getElementById('heroPreviewTitle');
+    const descEl = document.getElementById('heroPreviewDesc');
+    const stat1El = document.getElementById('heroPreviewStat1');
+    const stat2El = document.getElementById('heroPreviewStat2');
+
+    if (badgeEl) badgeEl.innerHTML = data.badge;
+    if (titleEl) titleEl.innerText = data.title;
+    if (descEl) descEl.innerText = data.desc;
+    if (stat1El) stat1El.innerText = data.stat1;
+    if (stat2El) stat2El.innerText = data.stat2;
+
+    document.querySelectorAll('.ms-hero-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-sync-role') === role);
+    });
+
+    document.querySelectorAll('.role-choice-card').forEach(card => {
+      const isMatch = card.getAttribute('data-role') === role;
+      card.classList.toggle('active', isMatch);
+      if (isMatch && shouldFill) {
+        document.getElementById('selectedRoleInput').value = role;
+        document.getElementById('loginContact').value = card.getAttribute('data-contact');
+        document.getElementById('loginPassword').value = card.getAttribute('data-pass');
+      }
+    });
+  }
+
   document.querySelectorAll('.role-choice-card').forEach(card => {
-    card.addEventListener('click', function() {
-      document.querySelectorAll('.role-choice-card').forEach(c => c.classList.remove('active'));
-      this.classList.add('active');
-      const role = this.getAttribute('data-role');
-      document.getElementById('selectedRoleInput').value = role;
-      document.getElementById('loginContact').value = this.getAttribute('data-contact');
-      document.getElementById('loginPassword').value = this.getAttribute('data-pass');
+    card.addEventListener('click', function () {
+      activateRole(this.getAttribute('data-role'), true);
     });
   });
+
+  document.querySelectorAll('.ms-hero-tab-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      activateRole(this.getAttribute('data-sync-role'), true);
+    });
+  });
+});
 </script>
 {% endblock %}
